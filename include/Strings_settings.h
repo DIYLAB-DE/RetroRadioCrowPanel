@@ -8,12 +8,8 @@ enum class SettingsKey : uint16_t
 {
     Language,
     Home,
-    Cancel,
-    Apply,
     Delete,
     Ok,
-    Next,
-    Previous,
     Unavailable,
     NotSaved,
     Unchanged,
@@ -33,24 +29,13 @@ enum class SettingsKey : uint16_t
     Missing,
     Password,
     Hostname,
-    ChooseWifi,
     Scanning,
-    NoResults,
-    MoreResults,
-    Encrypted,
-    Open,
-    Manual,
-    Refresh,
     DeleteProfile,
     TestSuccess,
     InvalidPassword,
     InvalidHostname,
     InvalidSsid,
     InvalidNtp,
-    Show,
-    Hide,
-    Space,
-    InputFull,
     InputHint,
     Ntp,
     SetTime,
@@ -72,7 +57,7 @@ const char *settingsText(SettingsKey key, LangIndex language);
 /** @brief Region/POSIX-Paar ohne RTC-Abhängigkeit. */
 struct SettingsTimezone
 {
-    const char *region; ///< Name der Region, z. B. "Europe/Berlin"
+    const char *region; ///< Name der Region, etwa "Europe/Berlin"
     const char *posix;  ///< POSIX-Zeitzonenregel für setenv("TZ")
 };
 

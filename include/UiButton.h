@@ -208,7 +208,7 @@ public:
     void drawButton(bool inverted = false, const char *long_name = nullptr);
 
     /**
-     * @brief Prüft ob Koordinaten innerhalb des Buttons liegen
+     * @brief Prüft, ob Koordinaten innerhalb des Buttons liegen
      * @param x X-Koordinate
      * @param y Y-Koordinate
      * @return True wenn Punkt im UiButton liegt
@@ -229,7 +229,7 @@ public:
     }
 
     /**
-     * @brief Gibt zurück ob UiButton gedrückt ist
+     * @brief Gibt zurück, ob der UiButton gedrückt ist
      * @return True wenn gedrückt
      */
     bool isPressed(void) const
@@ -238,7 +238,7 @@ public:
     }
 
     /**
-     * @brief Gibt zurück ob UiButton gerade gedrückt wurde
+     * @brief Gibt zurück, ob der UiButton gerade gedrückt wurde
      * @return True bei Zustandswechsel zu gedrückt
      */
     bool justPressed(void) const
@@ -247,7 +247,7 @@ public:
     }
 
     /**
-     * @brief Gibt zurück ob UiButton gerade losgelassen wurde
+     * @brief Gibt zurück, ob der UiButton gerade losgelassen wurde
      * @return True bei Zustandswechsel zu nicht gedrückt
      */
     bool justReleased(void) const
@@ -387,7 +387,7 @@ private:
     void _init_button(UiCanvas *gfx, int16_t x, int16_t y, uint16_t w, uint16_t h, uint16_t r, const char *label, const uint16_t *icon, float textsize_x, float textsize_y);
 
     /**
-     * @brief Prüft ob Label ein Symbol-Code ist (^SYMBOL^)
+     * @brief Prüft, ob das Label ein Symbol-Code ist (^SYMBOL^)
      */
     bool isSymbolLabel(const char *label) const;
 
@@ -398,36 +398,36 @@ private:
 
     /**
      * @brief Liest Größe und Farbe aus einem Symbol-Label (^SYMBOL:Größe:Farbe^)
-     * @param label Symbol-Label, z. B. "^POWER:24:F800^" oder "^STAR::07E0^"
+     * @param label Symbol-Label, etwa "^POWER:24:F800^" oder "^STAR::07E0^"
      * @param defaultSize Größe, falls das Label keine nennt
      * @param color Wird nur überschrieben, wenn das Label eine RGB565-Farbe als vier Hexziffern nennt
      * @return Größe des Symbols
      */
     int16_t parseSymbolAttributes(const char *label, int16_t defaultSize, uint16_t &color) const;
 
-    /** @brief Zeichnet das Umschaltsymbol (Pfeil mit Stiel). Nur die Höhe wird skaliert mit Mittelpunkt (x, y). size ist die Höhe in Pixeln. */
+    /** @brief Zeichnet das Umschaltsymbol (Pfeil mit Stiel) mit Mittelpunkt (x, y). Nur die Höhe wird skaliert, size nennt sie in Pixeln. */
     void drawShiftSymbol(int16_t x, int16_t y, int16_t size, uint16_t color);
-    /** @brief Zeichnet das Feststellsymbol (Pfeil mit Rechteck unten). Nur die Höhe wird skaliert mit Mittelpunkt (x, y). size ist die Höhe in Pixeln. */
+    /** @brief Zeichnet das Feststellsymbol (Pfeil mit Rechteck unten) mit Mittelpunkt (x, y). Nur die Höhe wird skaliert, size nennt sie in Pixeln. */
     void drawCapsLockSymbol(int16_t x, int16_t y, int16_t size, uint16_t color);
-    /** @brief Zeichnet das Rücktastensymbol mit glatten Linien mit Mittelpunkt (x, y). size ist die Höhe in Pixeln. */
+    /** @brief Zeichnet das Rücktastensymbol in glatten Linien mit Mittelpunkt (x, y). size ist die Höhe in Pixeln. */
     void drawBackSpaceSymbol(int16_t x, int16_t y, int16_t size, uint16_t color);
-    /** @brief Zeichnet das Augensymbol mit Kantenglättung mit Mittelpunkt (x, y). size ist die Höhe in Pixeln. */
+    /** @brief Zeichnet das geglättete Augensymbol mit Mittelpunkt (x, y). size ist die Höhe in Pixeln. */
     void drawEyeOnSymbol(int16_t x, int16_t y, int16_t size, uint16_t color);
-    /** @brief Zeichnet das durchgestrichenes Augensymbol mit Kantenglättung mit Mittelpunkt (x, y). size ist die Höhe in Pixeln. */
+    /** @brief Zeichnet das geglättete durchgestrichene Augensymbol mit Mittelpunkt (x, y). size ist die Höhe in Pixeln. */
     void drawEyeOffSymbol(int16_t x, int16_t y, int16_t size, uint16_t color);
-    /** @brief Zeichnet das geschlossenes Schloss mit glatten Linien mit Mittelpunkt (x, y). size ist die Höhe in Pixeln. */
+    /** @brief Zeichnet das geschlossene Schloss in glatten Linien mit Mittelpunkt (x, y). size ist die Höhe in Pixeln. */
     void drawLockSymbol(int16_t x, int16_t y, int16_t size, uint16_t color);
-    /** @brief Zeichnet das Aktualisierensymbol (Kreispfeil) mit glatten Linien mit Mittelpunkt (x, y). size ist die Höhe in Pixeln. */
+    /** @brief Zeichnet das Aktualisierensymbol (Kreispfeil) in glatten Linien mit Mittelpunkt (x, y). size ist die Höhe in Pixeln. */
     void drawRefreshSymbol(int16_t x, int16_t y, int16_t size, uint16_t color);
     /** @brief Zeichnet das Löschsymbol als Kreuz mit Mittelpunkt (x, y). size ist die Höhe in Pixeln. */
     void drawDeleteSymbol(int16_t x, int16_t y, int16_t size, uint16_t color);
-    /** @brief Zeichnet das Haussymbol als Kontur nach House Bold von Phosphor Icons (MIT, Lizenztext in IconShapeData.h) mit Mittelpunkt (x, y). size ist die Bezugsgröße in Pixeln (32er-Raster wie im Original). */
+    /** @brief Zeichnet das Haussymbol als Kontur nach House Bold von Phosphor Icons (MIT, Lizenztext in IconShapeData.h) mit Mittelpunkt (x, y). size ist die Bezugsgröße in Pixeln (32er-Raster). */
     void drawHomeSymbol(int16_t x, int16_t y, int16_t size, uint16_t color);
-    /** @brief Zeichnet das Zurücksetzensymbol als Kontur nach Arrow Counter Clockwise Bold von Phosphor Icons (MIT, Lizenztext in IconShapeData.h) mit Mittelpunkt (x, y). size ist die Bezugsgröße in Pixeln wie beim Haus. */
+    /** @brief Zeichnet das Zurücksetzensymbol als Kontur nach Arrow Counter Clockwise Bold von Phosphor Icons (MIT, Lizenztext in IconShapeData.h) mit Mittelpunkt (x, y). size ist die Bezugsgröße in Pixeln (32er-Raster). */
     void drawResetSymbol(int16_t x, int16_t y, int16_t size, uint16_t color);
-    /** @brief Zeichnet den offenen Ordner als Kontur nach Folder Open Bold von Phosphor Icons (MIT, Lizenztext in IconShapeData.h) mit Mittelpunkt (x, y). size ist die Bezugsgröße in Pixeln wie beim Haus. */
+    /** @brief Zeichnet den offenen Ordner als Kontur nach Folder Open Bold von Phosphor Icons (MIT, Lizenztext in IconShapeData.h) mit Mittelpunkt (x, y). size ist die Bezugsgröße in Pixeln (32er-Raster). */
     void drawOpenFolderSymbol(int16_t x, int16_t y, int16_t size, uint16_t color);
-    /** @brief Zeichnet den Papierkorb als Kontur nach Trash Bold von Phosphor Icons (MIT, Lizenztext in IconShapeData.h) mit Mittelpunkt (x, y). size ist die Bezugsgröße in Pixeln wie beim Haus. */
+    /** @brief Zeichnet den Papierkorb als Kontur nach Trash Bold von Phosphor Icons (MIT, Lizenztext in IconShapeData.h) mit Mittelpunkt (x, y). size ist die Bezugsgröße in Pixeln (32er-Raster). */
     void drawTrashSymbol(int16_t x, int16_t y, int16_t size, uint16_t color);
     /**
      * @brief Zeichnet einen Linienzug einer Phosphor-Bold-Kontur mit runden Enden und der Strichbreite des Hauses
@@ -438,7 +438,7 @@ private:
     void drawPhosphorPath(const float (*points)[2], size_t count, bool closed, int16_t x, int16_t y, int16_t size, uint16_t color);
     /** @brief Zeichnet das Zahnradsymbol mit Mittelpunkt (x, y). size ist die Höhe in Pixeln. */
     void drawSettingsSymbol(int16_t x, int16_t y, int16_t size, uint16_t color);
-    /** @brief Zeichnet das Pfeil nach links mit Mittelpunkt (x, y). size ist die Höhe in Pixeln. */
+    /** @brief Zeichnet den Pfeil nach links mit Mittelpunkt (x, y). size ist die Höhe in Pixeln. */
     void drawBackSymbol(int16_t x, int16_t y, int16_t size, uint16_t color);
     /** @brief Zeichnet das Wiedergabesymbol (Dreieck) mit Mittelpunkt (x, y). size ist die Höhe in Pixeln. */
     void drawPlaySymbol(int16_t x, int16_t y, int16_t size, uint16_t color);
@@ -454,19 +454,19 @@ private:
     void drawForwardSymbol(int16_t x, int16_t y, int16_t size, uint16_t color);
     /** @brief Zeichnet das Rücklaufsymbol (doppelte spitze Klammer nach links) mit Mittelpunkt (x, y). size ist die Höhe in Pixeln. */
     void drawBackwardSymbol(int16_t x, int16_t y, int16_t size, uint16_t color);
-    /** @brief Zeichnet das Titelsprung vorwärts (Doppeldreieck mit Haltebalken rechts) mit Mittelpunkt (x, y). size ist die Höhe in Pixeln. */
+    /** @brief Zeichnet das Symbol für den Titelsprung vorwärts (Doppeldreieck mit Haltebalken rechts) mit Mittelpunkt (x, y). size ist die Höhe in Pixeln. */
     void drawSkipForwardSymbol(int16_t x, int16_t y, int16_t size, uint16_t color);
-    /** @brief Zeichnet das Titelsprung rückwärts (Haltebalken links, Doppeldreieck nach links) mit Mittelpunkt (x, y). size ist die Höhe in Pixeln. */
+    /** @brief Zeichnet das Symbol für den Titelsprung rückwärts (Haltebalken links, Doppeldreieck nach links) mit Mittelpunkt (x, y). size ist die Höhe in Pixeln. */
     void drawSkipBackwardSymbol(int16_t x, int16_t y, int16_t size, uint16_t color);
-    /** @brief Zeichnet das fünfzackiger Stern mit Mittelpunkt (x, y). size ist die Höhe in Pixeln. */
+    /** @brief Zeichnet den fünfzackigen Stern mit Mittelpunkt (x, y). size ist die Höhe in Pixeln. */
     void drawStarSymbol(int16_t x, int16_t y, int16_t size, uint16_t color);
     /** @brief Zeichnet das Ein/Aus-Symbol mit Mittelpunkt (x, y). size ist die Höhe in Pixeln. */
     void drawPowerSymbol(int16_t x, int16_t y, int16_t size, uint16_t color);
     /** @brief Zeichnet das Ordnersymbol mit Mittelpunkt (x, y). size ist die Höhe in Pixeln. */
     void drawFolderSymbol(int16_t x, int16_t y, int16_t size, uint16_t color);
-    /** @brief Zeichnet das Cursorpfeil nach links mit Mittelpunkt (x, y). size ist die Höhe in Pixeln. */
+    /** @brief Zeichnet den Cursorpfeil nach links mit Mittelpunkt (x, y). size ist die Höhe in Pixeln. */
     void drawCLeftSymbol(int16_t x, int16_t y, int16_t size, uint16_t color);
-    /** @brief Zeichnet das Cursorpfeil nach rechts mit Mittelpunkt (x, y). size ist die Höhe in Pixeln. */
+    /** @brief Zeichnet den Cursorpfeil nach rechts mit Mittelpunkt (x, y). size ist die Höhe in Pixeln. */
     void drawCRightSymbol(int16_t x, int16_t y, int16_t size, uint16_t color);
 
     UiCanvas *m_tft = nullptr;               ///< Geliehene Zeichenfläche aus initButton

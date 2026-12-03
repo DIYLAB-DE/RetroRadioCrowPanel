@@ -4,6 +4,47 @@
 
 Hier steht, was sich von Version zu Version ändert, die neueste Version steht oben. Jede Version erscheint als [Release auf GitHub](https://github.com/DIYLAB-DE/RetroRadioCrowPanel/releases) mit eigener Nummer. Die Nummer zeigt das CrowPanel unter Einstellungen -> Info & Neustart und die Weboberfläche im Abschnitt System. Sie ändert sich nur mit einem neuen Release, auch wenn Du die Firmware selbst baust.
 
+## v26.12.3 vom 03.12.2026
+
+Die dritte Version von RetroRadioCrowPanel, [v26.12.3 auf GitHub](https://github.com/DIYLAB-DE/RetroRadioCrowPanel/releases/tag/v26.12.3). Einstellungen und eine eigene Senderliste bleiben beim Update erhalten.
+
+### Neu
+
+- **Web-Flasher:** Hilfe für Chrome aus Flatpak unter Linux. Diesem Chrome fehlt ein Leserecht, deshalb zeigt es keinen Anschluss an, obwohl das CrowPanel richtig angeschlossen ist. Die Abhilfe steht auf der Seite, in der [Fehlerhilfe](Fehlerhilfe.md) und in der [Ersteinrichtung](RetroRadioCrowPanel-Ersteinrichtung.md#chrome-aus-flatpak-zeigt-keinen-anschluss).
+
+### Geändert
+
+- **Sleep-Timer:** Läuft der Sleep-Timer, zeigt die Digitaluhr in Radio und SD-Player rechts daneben einen Balken und darunter die Restzeit in Minuten und Sekunden, mit deutlich größeren Ziffern als bisher. Der Balken ist nach der Auswahl der Zeit voll und wird bis zum Ablauf kürzer. Bisher standen dort ein Ring und zwei kleine Zahlen in den Ecken. Mit dem Goniometer zeigt die Analoguhr die Restzeit weiter als Kreissegment, siehe [Favoriten und Sleep-Timer](Radio-und-Musik.md#favoriten-und-sleep-timer).
+- **Lautstärkeknopf:** Ändert sich die Lautstärke, ohne dass ein Finger am Lautstärkeknopf liegt, etwa über die Weboberfläche, läuft die Markierung des Knopfs in Radio und SD-Player weich zur neuen Stellung. Bisher sprang sie mit jeder Stufe um ein Zehntel des Kreises. Die Lautstärke selbst gilt weiter sofort. Nach großen Sprüngen und beim Stummschalten steht die Markierung wie bisher gleich am Ziel.
+- **Senderliste:** Die mitgelieferte Senderliste ist aktualisiert. JazzRadio 106.8 und Flux 90s sind wieder erreichbar, auf dem Platz Flux BoomFM spielt BoomFM Classics. Flux 2000er und Indie Disco ersetzen Rasta Radio und Berlin Bohème, die es bei FluxFM nicht mehr gibt. Hast Du die Senderliste schon einmal geändert oder zurückgesetzt, bleibt sie beim Update unverändert. Die neue bekommst Du dann mit **Reset** bei der Senderliste in der Weboberfläche. Das überschreibt Deine eigene Liste, sichere sie vorher, siehe [Sender sichern und wiederherstellen](Weboberfläche.md#sender-sichern-und-wiederherstellen). Einzelne Adressen kannst Du dort auch über **Bearbeiten** von Hand eintragen. Sonst gilt die neue Liste sofort. Elf Sender sind darin um einen Platz nach hinten gerückt, auf dem zuletzt gewählten Platz kann deshalb ein anderer Sender stehen.
+- **Info & Neustart:** Die Seite zeigt unter **I2C** bis zu 20 Geräte in zwei Zeilen. Dafür ist die Zeile **FTP** entfallen. Ob FTP eingeschaltet ist, zeigt weiter die Weboberfläche.
+- **Weboberfläche:** Die Buttons unter **Thema & Farben** stehen jetzt mittig.
+
+### Behoben
+
+- **Web-Flasher:** Auch Android-Tablets, die sich nicht als Mobilgerät melden, sind jetzt gesperrt. Nach der Installation sagt die Seite, dass bei ausgeschalteter PIN-Sperre gleich das Hauptmenü erscheint. Der Fortschrittsbalken hat einen Namen für Vorleseprogramme.
+- **Zeit setzen:** Ohne die optionale Uhr DS1307 meldete **Zeit setzen** am Gerät und in der Weboberfläche immer einen Fehler, obwohl die Zeit übernommen war. Jetzt erscheint die Bestätigung. Die Weboberfläche nimmt außerdem eine Uhrzeit mit Sekunde 0 an, bisher meldete sie dabei „Ungültige Eingabe.“.
+- **Bildschirmtastatur:** Auf Deutsch fehlte das Anführungszeichen, auf Englisch fehlten die Zeichen `/`, `?`, `#`, `|`, `<` und `>`. WLAN-Passwörter mit diesen Zeichen lassen sich jetzt am Gerät eingeben.
+- **PIN-Sperre ausschalten:** Wer am Gerät das Ausschalten der PIN-Sperre begonnen und die Einstellungen dann verlassen hatte, fand beim Zurückkehren den Hinweis und die schon getippten Ziffern noch vor. Jetzt endet eine angefangene Eingabe mit dem Verlassen der Einstellungen. In der Weboberfläche scheiterten nach dem Ausschalten der PIN-Sperre **Speichern & neu starten** und **Werkseinstellungen**, bis die Seite neu geladen wurde. Jetzt geht beides sofort.
+- **Listen:** Ein Tipp knapp neben die sichtbaren Zeilen wählt in der WLAN-Liste und im Dateidialog des SD-Players nichts mehr aus.
+- **Goniometer:** Nach Stummschalten, Stopp oder Senderwechsel konnte ein roter Rest im rechten äußeren Pegelquadrat stehen bleiben.
+- **Umbenennen auf der SD-Karte:** Ein Ordner lässt sich nicht mehr in sich selbst verschieben, auch nicht mit anderer Groß- und Kleinschreibung. Das gilt für den Dateimanager und FTP.
+- **Weboberfläche, Sender:** Die Pfeile für den vorigen und nächsten Sender überspringen jetzt leere Senderplätze.
+- **Weboberfläche, Netzwerkname:** Ein leerer Netzwerkname zeigt beim Speichern den Hinweis, welche Zeichen erlaubt sind, statt „Ungültige Eingabe.“.
+- **Weboberfläche, Fußzeile:** Der Link führt jetzt zum Projekt RetroRadioCrowPanel auf GitHub, und der Knopf nach oben verdeckt ihn am Seitenende nicht mehr.
+
+### Bekannt und offen
+
+- **Platinenstand V2.0:** Der Hersteller führt seit November 2026 einen Platinenstand V2.0 mit ESP32-P4 Revision 3.2 und anderem Tonweg. RetroRadioCrowPanel unterstützt ihn noch nicht. Web-Flasher und Upload erkennen solche Geräte am Chip und schreiben nichts auf sie.
+- Die Änderungen dieser Version sind am CrowPanel mit 7 Zoll geprüft, mit 9 und 10,1 Zoll nicht eigens.
+- Am Gerät nicht eigens geprüft sind das Umbenennen über FTP, **Zeit setzen** mit angeschlossener DS1307, die weiche Bewegung des Lautstärkeknopfs im SD-Player und der Ablauf des Sleep-Timers mit der neuen Anzeige.
+- Die Sperre für Android-Tablets im Web-Flasher ist an keinem echten Tablet geprüft. In der Desktopansicht gibt sich ein Android-Browser als Rechner aus, die Seite erkennt ihn dann nicht.
+- Das mit v26.11.27 erweiterte Zurücksetzen ist am Gerät noch nicht geprüft.
+- Der Betrieb an einem Router mit Wi-Fi 6 ist am CrowPanel nicht geprüft.
+- Der Betrieb mit Akku ist nicht geprüft, eine Ladeanzeige gibt es nicht.
+- Die Erstinstallation mit VS Code und PlatformIO wurde unter Linux geprüft. Unter Windows ist der Upload vorbereitet, aber noch nicht an einem Gerät durchgelaufen, unter macOS ebenso.
+- Der Bluetooth-Sender mit UKW-Modulator und optischem Ausgang ist geplant, aber noch nicht Teil dieser Version.
+
 ## v26.11.27 vom 27.11.2026
 
 Die zweite Version von RetroRadioCrowPanel, [v26.11.27 auf GitHub](https://github.com/DIYLAB-DE/RetroRadioCrowPanel/releases/tag/v26.11.27). Einstellungen und Sender bleiben beim Update erhalten.

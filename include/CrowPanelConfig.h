@@ -36,9 +36,9 @@ namespace CrowPanelConfig
     uint8_t loadTheme();
     /** @brief Liest nur die gespeicherte Freigabe der seriellen Logs, ohne Logzeile. Ohne gültigen Eintrag aus. Für den Start vor der ersten Logzeile. */
     bool loadSerialLogs();
-    /** @brief Schreibt nur die Freigabe der seriellen Logs nach rr_crowpanel/logs_v1, einen einzelnen NVS-Eintrag wie im Original. config_v2 bleibt unberührt. @return false bei NVS-Fehler. */
+    /** @brief Schreibt nur die Freigabe der seriellen Logs nach rr_crowpanel/logs_v1, einen einzelnen NVS-Eintrag. config_v2 bleibt unberührt. @return false bei NVS-Fehler. */
     bool saveSerialLogs(bool enabled);
-    /** @brief Schreibt nur die PIN-Sperre nach rr_crowpanel/pinLockOn, einen einzelnen NVS-Eintrag wie im Original. config_v2 und die PIN bleiben unberührt. @return false bei NVS-Fehler. */
+    /** @brief Schreibt nur die PIN-Sperre nach rr_crowpanel/pinLockOn, einen einzelnen NVS-Eintrag. config_v2 und die PIN bleiben unberührt. @return false bei NVS-Fehler. */
     bool savePinLock(bool enabled);
     /** @brief Schreibt nur die Gangart des Sekundenzeigers nach rr_crowpanel/secHand_v1, einen einzelnen NVS-Eintrag. config_v2 bleibt unberührt. @param sweep true schleichend, false Sekundenschritte. @return false bei NVS-Fehler. */
     bool saveSecondHand(bool sweep);

@@ -1,7 +1,5 @@
 #include "SettingsTexts.h"
 
-// Selektiv aus DIYLAB-DE/RetroRadio ea4229a34fb39faaff23619092cf09cafb8c51cf, Strings_settings.cpp. GPL-3.0.
-// Texte der PIN-Sperre selektiv aus DIYLAB-DE/RetroRadio-Entwicklung ef9de8bd8b2712be1c181de6bc2a7463a77a38e0, Strings_settings.cpp. GPL-3.0.
 namespace
 {
     /** @brief Texte in der Reihenfolge von SettingsTextKey. Spalte 0 Deutsch, Spalte 1 Englisch. */
@@ -141,9 +139,6 @@ namespace
         {"nicht geprüft", "not checked"},
         {"keine Geräte", "no devices"},
         {"Bus blockiert", "bus blocked"},
-        {"FTP", "FTP"},
-        {"aus", "off"},
-        {"an", "on"},
         {"Klang", "Sound"},
         {"Eckfrequenzen, Basisbreite und Loudness", "Tone corner frequencies, stereo width and loudness"},
         {"Tiefen", "Bass"},

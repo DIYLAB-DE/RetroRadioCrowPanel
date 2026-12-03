@@ -1,10 +1,9 @@
-// SD-Player-Bilder nativ 1024x600, erzeugt mit scripts/kassetten/sd_assets.py. Vorlagen und Designwerte
-// aus RetroRadio ea4229a34fb39faaff23619092cf09cafb8c51cf. GPL-3.0, siehe referenz/RetroRadio-LICENSE.
+// SD-Player-Bilder nativ 1024x600, erzeugt mit scripts/kassetten/sd_assets.py.
 #ifndef SD_PLAYER_ASSETS_H
 #define SD_PLAYER_ASSETS_H
 #include <stdint.h>
-constexpr int SdAssetCassetteWidth = 356, SdAssetCassetteHeight = 230; ///< Original 285x184
-constexpr int SdAssetCoverWidth = 288, SdAssetCoverHeight = 275;       ///< Original 230x220
+constexpr int SdAssetCassetteWidth = 356, SdAssetCassetteHeight = 230;
+constexpr int SdAssetCoverWidth = 288, SdAssetCoverHeight = 275;
 // dunkle Studiokassette mit Silberstreifen. Vorlage: ChatGPT Image 29. Aug. 2026, 10_41_27 (1).png, Körper x 19..1535, y 11..975
 // RGB565-SHA256: 477a9eabe86ec25ce13ef23f94300a5f7c257ca6646822d7f79ed5368e2ddc0f
 const uint8_t cassette_auralux_packed[] = {
@@ -11166,23 +11165,23 @@ const SdPlayerAsset SdPlayerAssets[] = {
 {cassette_aurion_packed, sizeof(cassette_aurion_packed), cassette_aurion_palette, cassette_aurion_unpacked},
 {nocover_packed, sizeof(nocover_packed), nocover_palette, nocover_unpacked}
 };
-/** @brief Native Kassettengeometrie, aus den Originalwerten über Zuschnitt und Faktor gerechnet. */
+/** @brief Native Kassettengeometrie, über Zuschnitt und Faktor aus den Vorlagen gerechnet. */
 struct SdCassetteGeometry
 {
     int16_t labelX, labelY, labelW, labelH; ///< Etikettstreifen für den Interpreten, labelW 0 = kein freier Streifen
     int16_t winX, winY, winW, winH;         ///< Bandfenster
     int16_t hubY, hubXLeft, hubXRight;      ///< Nabenzentren
     float hubCoverR, reelRMin, reelRMax;    ///< Deckradius des Dorns, Wickelradius leer und voll
-    float scale;                            ///< Faktor alter auf neue Pixel für Dorn und Strichstärken
+    float scale;                            ///< Faktor von Pixeln der 285er Vorlage auf native Pixel für Dorn und Strichstärken
 };
 constexpr SdCassetteGeometry SdCassetteGeometries[] = {
-    {55, 28, 276, 25, 134, 74, 87, 59, 101, 104, 253, 23.15f, 38.59f, 86.18f, 1.2862f}, // auralux, Original: Etikett (46, 22, 215), Fenster (108, 58, 67, 46), Naben (84, 200) y 79, Deckel 18, Wickel (30, 67)
-    {56, 27, 272, 25, 137, 79, 82, 54, 105, 106, 251, 25.24f, 37.86f, 83.30f, 1.2621f}, // modutape, Original: Etikett (46, 22, 215), Fenster (110, 63, 65, 43), Naben (85, 200) y 84, Deckel 20, Wickel (30, 66)
-    {0, 0, 0, 0, 44, 64, 267, 78, 102, 98, 255, 23.52f, 32.67f, 90.18f, 1.3069f}, // sunbeam, Original: Etikett (0, 0, 0), Fenster (41, 52, 204, 59), Naben (82, 202) y 81, Deckel 18, Wickel (25, 69)
-    {0, 0, 0, 0, 40, 63, 278, 81, 102, 99, 256, 30.16f, 35.40f, 90.48f, 1.3113f}, // ember, Original: Etikett (0, 0, 0), Fenster (37, 50, 212, 62), Naben (82, 202) y 80, Deckel 23, Wickel (27, 69)
-    {51, 34, 269, 26, 63, 68, 235, 72, 111, 99, 256, 24.90f, 32.76f, 90.42f, 1.3104f}, // glasstone, Original: Etikett (46, 29, 205), Fenster (55, 55, 179, 55), Naben (82, 202) y 88, Deckel 19, Wickel (25, 69)
-    {57, 28, 231, 26, 71, 71, 213, 64, 103, 101, 255, 21.79f, 32.04f, 88.43f, 1.2817f}, // auralite, Original: Etikett (48, 25, 180), Fenster (59, 58, 166, 48), Naben (82, 202) y 82, Deckel 17, Wickel (25, 69)
-    {52, 37, 268, 26, 65, 76, 226, 62, 107, 99, 256, 24.83f, 32.67f, 90.18f, 1.3069f}, // lumotape, Original: Etikett (46, 32, 205), Fenster (56, 62, 173, 48), Naben (82, 202) y 86, Deckel 19, Wickel (25, 69)
-    {0, 0, 0, 0, 25, 23, 303, 142, 94, 105, 249, 21.64f, 30.06f, 82.96f, 1.2023f}, // aurion, Original: Etikett (0, 0, 0), Fenster (16, 20, 252, 111), Naben (82, 202) y 75, Deckel 18, Wickel (25, 69)
+    {55, 28, 276, 25, 134, 74, 87, 59, 101, 104, 253, 23.15f, 38.59f, 86.18f, 1.2862f}, // auralux
+    {56, 27, 272, 25, 137, 79, 82, 54, 105, 106, 251, 25.24f, 37.86f, 83.30f, 1.2621f}, // modutape
+    {0, 0, 0, 0, 44, 64, 267, 78, 102, 98, 255, 23.52f, 32.67f, 90.18f, 1.3069f}, // sunbeam
+    {0, 0, 0, 0, 40, 63, 278, 81, 102, 99, 256, 30.16f, 35.40f, 90.48f, 1.3113f}, // ember
+    {51, 34, 269, 26, 63, 68, 235, 72, 111, 99, 256, 24.90f, 32.76f, 90.42f, 1.3104f}, // glasstone
+    {57, 28, 231, 26, 71, 71, 213, 64, 103, 101, 255, 21.79f, 32.04f, 88.43f, 1.2817f}, // auralite
+    {52, 37, 268, 26, 65, 76, 226, 62, 107, 99, 256, 24.83f, 32.67f, 90.18f, 1.3069f}, // lumotape
+    {0, 0, 0, 0, 25, 23, 303, 142, 94, 105, 249, 21.64f, 30.06f, 82.96f, 1.2023f}, // aurion
 };
 #endif

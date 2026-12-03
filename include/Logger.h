@@ -71,7 +71,7 @@ public:
      */
     struct Tag
     {
-        const char *name;  ///< Anzeigename des Tags (z.B. "info", "error")
+        const char *name;  ///< Anzeigename des Tags, etwa "info" oder "error"
         const char *color; ///< ANSI-Farbe als Escape-String
     };
 
@@ -119,7 +119,7 @@ public:
      *
      * @warning Ein zu kleiner Puffer kann Ausgaben abschneiden. Die empfohlene Mindestgröße beträgt 512 Byte.
      *
-     * Legt auf dem ESP32 einmalig eine Zeilenwarteschlange von 8 KB im internen RAM und einen Schreibtask an und leitet die ROM-Ausgabe (`ets_printf`, Arduinos `log_x`) sowie stdout und stderr (`printf`, ESP-IDF-Logs) dorthin um. Nur der Schreibtask schreibt danach Text auf Serial, jede Zeile mit einem Aufruf. Er läuft auf dem Kern des aufrufenden Tasks. init() muss deshalb im Task laufen, der Serial.begin() aufgerufen hat. Arduinos USB-Ausgabe (HWCDC) verliert sonst Bytes: Ein Schreibaufruf von einem anderen Kern schließt das Paket ab, das der USB-Interrupt gerade füllt, und der Interrupt verwirft den Rest seines Blocks von bis zu 64 Byte. Logaufrufe warten nie. Ist die Warteschlange voll, wird die Ausgabe verworfen und später als Anzahl gemeldet. Scheitert die Anlage, schreibt der Logger wie zuvor direkt auf Serial.
+     * Legt auf dem ESP32 einmalig eine Zeilenwarteschlange von 8 KB im internen RAM und einen Schreibtask an und leitet die ROM-Ausgabe (`ets_printf`, Arduinos `log_x`) sowie stdout und stderr (`printf`, ESP-IDF-Logs) dorthin um. Nur der Schreibtask schreibt danach Text auf Serial, jede Zeile mit einem Aufruf. Er läuft auf dem Kern des aufrufenden Tasks. init() muss deshalb im Task laufen, der Serial.begin() aufgerufen hat. Am CrowPanel ist Serial UART0. Wäre Serial Arduinos USB-Ausgabe (HWCDC), gingen sonst Bytes verloren: Ein Schreibaufruf von einem anderen Kern schließt das Paket ab, das der USB-Interrupt gerade füllt, und der Interrupt verwirft den Rest seines Blocks von bis zu 64 Byte. Logaufrufe warten nie. Ist die Warteschlange voll, wird die Ausgabe verworfen und später als Anzahl gemeldet. Scheitert die Anlage, schreibt der Logger wie zuvor direkt auf Serial.
      */
     static Logger &init(bool enabled = true, bool withTime = false, size_t bufferSize = 512);
 
@@ -137,7 +137,7 @@ public:
      */
     static bool isInitialized();
 
-    /** @brief Meldet eine Ausgabe, die außerhalb des Schreibtasks direkt auf Serial ging (Bildpakete). Der Schreibtask sendet nach dem Abfließen ein Nullpaket, damit der Host auch ein zuletzt volles 64-Byte-Paket sofort weitergibt. Wartet nie, aus jedem Task aufrufbar. */
+    /** @brief Meldet eine Ausgabe, die außerhalb des Schreibtasks direkt auf Serial ging (Bildpakete). Der Schreibtask sendet nach dem Abfließen ein Nullpaket, damit der Host auch ein zuletzt volles 64-Byte-Paket sofort weitergibt. Nur mit Serial über USB-Serial-JTAG, am CrowPanel mit Serial an UART0 ohne Wirkung. Wartet nie, aus jedem Task aufrufbar. */
     static void usbOutputWritten();
 
     /** @brief Setzt eine zweite Ausgabe, auf die der Schreibtask jede Zeile nach Serial schreibt (CDC an J16 im Entwicklungsbuild). Die Ausgabe muss ohne Empfänger sofort zurückkehren und darf höchstens kurz warten, sonst stauen sich die Logs. nullptr schaltet ab. Bildpakete außerhalb des Schreibtasks erfasst sie nicht. @param mirror Ausgabe, lebt bis zum Ende. */
@@ -185,7 +185,7 @@ public:
     void setTimeOutput(bool enabled);
 
     /**
-     * @brief Setzt den Startzeitpunkt zurück (z.B. für neue Messperioden).
+     * @brief Setzt den Startzeitpunkt zurück, etwa für eine neue Messung.
      *
      * Nach dem Aufruf beginnt die Zeitmessung von neuem bei 00:00.000.
      */
@@ -217,7 +217,7 @@ public:
      * @param format Format-String (wie printf)
      * @param ...    Variablen-Argumente
      *
-     * Ermöglicht formatierte Ausgaben mit Variablen, z.B.:
+     * Beispiel:
      * logger.printf(Logger::INFO, "Wert: %d, Name: %s", 42, "Test");
      *
      * @note Bei Formatierungsfehler, leerem Formatergebnis oder unzureichender Puffergröße wird nur die Fehlermeldung „Buffer overflow“ ausgegeben.
@@ -319,7 +319,7 @@ private:
      * @param buf     Zielpuffer für die Zeit
      * @param bufSize Größe des Puffers
      *
-     * Format: MM:SS.mmm (z.B. "02:34.567")
+     * Format: MM:SS.mmm, etwa "02:34.567"
      */
     void formatMillisDirect(uint32_t ms, char *buf, size_t bufSize) const;
 
@@ -334,10 +334,10 @@ private:
     void unlock();
 };
 
-// MAKROS FÜR KÜRZERE SYNTAX
+// Makros für kürzere Syntax
 
 /**
- * @brief Makros für vereinfachten Logger-Zugriff ohne getInstance() schreiben zu müssen.
+ * @brief Makros für den Zugriff auf den Logger ohne getInstance().
  * @note Diese Makros sind nur verfügbar, wenn der Logger bereits initialisiert wurde.
  */
 

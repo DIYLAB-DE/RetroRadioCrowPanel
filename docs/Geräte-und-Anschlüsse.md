@@ -83,11 +83,11 @@ An den Stecker **BAT** (PH2.0, 2-polig) passt laut Hersteller eine Lithium-Zelle
 
 Das CrowPanel hat keine Uhr mit eigener Batterie. Ohne Zusatz kennt RetroRadioCrowPanel die Uhrzeit erst, wenn das WLAN steht und der Zeitserver geantwortet hat. Sender, Lautstärke und Klang landen dann im Flash, geschrieben erst nach fünf Sekunden ohne weitere Änderung, damit der Flash geschont wird.
 
-Eine kleine Uhrenplatine mit **DS1307** am Stecker **I2C** ändert das: Die Uhrzeit steht sofort nach dem Einschalten bereit, auch ohne WLAN, und Sender, Lautstärke, Balance, Klang, Stummschaltung und die Wahl der Visualisierungen liegen im Speicher der DS1307 und werden bei jeder Änderung sofort geschrieben, genau wie im Original-RetroRadio. Nach jedem Abgleich mit dem Zeitserver stellt RetroRadioCrowPanel die DS1307 nach. Die Firmware sucht die Uhr bei jedem Start selbst, eine Einstellung gibt es nicht.
+Eine kleine Uhrenplatine mit **DS1307** am Stecker **I2C** ändert das: Die Uhrzeit steht sofort nach dem Einschalten bereit, auch ohne WLAN, und Sender, Lautstärke, Balance, Klang, Stummschaltung und die Wahl der Visualisierungen liegen im Speicher der DS1307 und werden bei jeder Änderung sofort geschrieben. Nach jedem Abgleich mit dem Zeitserver stellt RetroRadioCrowPanel die DS1307 nach. Die Firmware sucht die Uhr bei jedem Start selbst, eine Einstellung gibt es nicht.
 
 ### Uhrenplatine vorbereiten
 
-Verwendet wird die verbreitete Tiny-RTC-Platine mit DS1307, Aufdruck HW-111, für rund 1 EUR zu haben. Wie beim Original-RetroRadio wird sie vor dem Einsatz kurz umgebaut:
+Verwendet wird die verbreitete Tiny-RTC-Platine mit DS1307, Aufdruck HW-111, für rund 1 EUR zu haben. Sie wird vor dem Einsatz kurz umgebaut:
 
 1. **Diode D1 unbedingt entfernen.** Sie gehört zu einer Ladeschaltung für einen Akku LIR2032. Mit der üblichen Knopfzelle CR2032, die sich nicht laden lässt, darf dieser Ladepfad nicht bestückt bleiben.
 2. **EEPROM U3 bei Bedarf entfernen.** RetroRadioCrowPanel nutzt ihn nicht.
@@ -108,7 +108,7 @@ Verwendet wird die verbreitete Tiny-RTC-Platine mit DS1307, Aufdruck HW-111, fü
 | 3 | 3,3 V | VCC | rot |
 | 4 | GND | GND | schwarz |
 
-Die Farben sind bei Kabeln verschiedener Hersteller nicht immer gleich, maßgeblich ist die Reihenfolge der Kontakte am Stecker. Geprüft ist das an allen drei CrowPanel mit der so vorbereiteten Platine HW-111 und einem ungedrehten Grove-Kabel, das Foto in der [README](../README.md) zeigt den Aufbau. Laut [Datenblatt](https://www.analog.com/media/en/technical-documentation/data-sheets/DS1307.pdf) ist die DS1307 für 4,5 bis 5,5 V gebaut, der Betrieb mit 3,3 V liegt außerhalb dieser Angabe. An allen drei CrowPanel und am Original-RetroRadio läuft sie damit. Der I2C-Bus läuft mit 100 kHz wie im Original.
+Die Farben sind bei Kabeln verschiedener Hersteller nicht immer gleich, maßgeblich ist die Reihenfolge der Kontakte am Stecker. Geprüft ist das an allen drei CrowPanel mit der so vorbereiteten Platine HW-111 und einem ungedrehten Grove-Kabel, das Foto in der [README](../README.md) zeigt den Aufbau. Laut [Datenblatt](https://www.analog.com/media/en/technical-documentation/data-sheets/DS1307.pdf) ist die DS1307 für 4,5 bis 5,5 V gebaut, der Betrieb mit 3,3 V liegt außerhalb dieser Angabe. An allen drei CrowPanel läuft sie damit. Der I2C-Bus läuft mit 100 kHz.
 
 Eine DS1307 aus einem RetroRadio lässt sich weiterverwenden: RetroRadioCrowPanel nutzt dieselbe Belegung ihres Speichers, übernimmt beim Start Sender und Lautstärke und schreibt danach seine eigenen Werte hinein.
 

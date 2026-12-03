@@ -4,7 +4,7 @@
 #include <ctime>
 #include <stdint.h>
 
-/** @brief Optionale externe DS1307 an I2C (Wire, 100 kHz). Mit DS1307 wie im Original-RetroRadio: Ortszeit in der Uhr, Radiowerte im NVRAM in dessen Belegung (Bytes 0 bis 16), sofort geschrieben. Ohne DS1307 ist available false, dann speichert AppServices die Radiowerte im NVS. I/O nur bei Dienststart und im Dienstworker. */
+/** @brief Optionale externe DS1307 an I2C (Wire, 100 kHz). Mit DS1307: Ortszeit in der Uhr, Radiowerte im NVRAM in fester Belegung (Bytes 0 bis 20), sofort geschrieben. Ohne DS1307 ist available false, dann speichert AppServices die Radiowerte im NVS. I/O nur bei Dienststart und im Dienstworker. */
 class CrowPanelRtc
 {
 public:
@@ -18,15 +18,15 @@ public:
     };
 
     static constexpr uint8_t Address = 0x68;     ///< DS1307
-    static constexpr uint8_t NvramBytes = 21;    ///< Bytes 0 bis 16 wie im Original, 17 bis 20 eigene Erweiterung für vier weitere Stile
+    static constexpr uint8_t NvramBytes = 21;    ///< Bytes 0 bis 16 feste Belegung, 17 bis 20 vier weitere Stile
 
-    /** @brief Sucht die DS1307 mit fünf Versuchen wie im Original und startet eine angehaltene Uhr. @return DS1307 erreichbar. */
+    /** @brief Sucht die DS1307 mit fünf Versuchen und startet eine angehaltene Uhr. @return DS1307 erreichbar. */
     bool begin();
     /** @brief Übernimmt die Ortszeit der RTC als Systemzeit, wenn sie plausibel ist (Jahr ab 2024, Uhr läuft). Setzt eine gesetzte Zeitzone voraus. @return Systemzeit gesetzt. */
     bool restoreSystemTime();
-    /** @brief Schreibt die gültige Systemzeit als Ortszeit in die RTC, wie syncFromSystem im Original. @return Schreiben bestätigt. */
+    /** @brief Schreibt die gültige Systemzeit als Ortszeit in die RTC. @return Schreiben bestätigt. */
     bool syncFromSystem();
-    /** @brief Übernimmt die Radiowerte aus dem NVRAM, wenn die Kennung des Originals ('E', 1) passt. Sonst bleiben die NVS-Werte, Pegel und Rückkehrpegel höchstens quietVolume. @return NVRAM gültig. */
+    /** @brief Übernimmt die Radiowerte aus dem NVRAM, wenn die Kennung ('E', 1) passt. Sonst bleiben die NVS-Werte, Pegel und Rückkehrpegel höchstens quietVolume. @return NVRAM gültig. */
     bool loadRadio(RadioPreferences &value, uint8_t quietVolume);
     /** @brief Schreibt nur veränderte NVRAM-Bytes und die Kennung. Bytes, die diese Firmware nicht nutzt (Mono, Aufgaben), bleiben unverändert. @return Daten unverändert oder Schreiben bestätigt. */
     bool saveRadio(const RadioPreferences &value);

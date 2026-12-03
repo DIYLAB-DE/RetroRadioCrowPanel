@@ -12,7 +12,7 @@ class AudioSliderTouch
 {
 public:
     static constexpr int COUNT = 4;          ///< Balance, Tiefen, Mitten und Höhen
-    static constexpr uint32_t HOLD_MS = 800; ///< Haltedauer bis zur Mittelstellung, wie im Original
+    static constexpr uint32_t HOLD_MS = 800; ///< Haltedauer bis zur Mittelstellung
 
     /** @brief Ergebnis einer Touchmeldung. */
     struct Target
@@ -40,7 +40,7 @@ public:
     }
 
     /**
-     * @brief Rechnet einen Reglerwert in die Knopfmitte um, wie die Zeichnung der Regler.
+     * @brief Rechnet einen Reglerwert in die Knopfmitte um, an der der Regler gezeichnet wird.
      * @param index 0 Balance (-16..16), 1 bis 3 Klangband (-12..12 dB)
      * @param value Reglerwert, wird auf seinen Bereich begrenzt
      * @return Y-Position in der Reglerfläche

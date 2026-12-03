@@ -1,5 +1,4 @@
 #include "Settings.h"
-#include "FtpProtocol.h"
 #include "StringUtils.h"
 #include "Thema.h"
 #include "CrowPanelRender.h"
@@ -15,7 +14,6 @@
 #include <cstdlib>
 #include <cstring>
 #include <cmath>
-// Geometrie, Zeichenpfade und Bedienung selektiv aus DIYLAB-DE/RetroRadio ea4229a34fb39faaff23619092cf09cafb8c51cf, Settings.cpp. GPL-3.0, siehe referenz/RetroRadio-LICENSE.
 using OKey = SettingsTextKey;
 #define STRF(dst, key, ...) snprintf(dst, sizeof(dst), ot(key), ##__VA_ARGS__)
 
@@ -29,7 +27,7 @@ namespace
         Em84
     };
     namespace L = SettingsLayout;
-    // Bildschirm und Grobaufteilung, Maße mit Originalwerten in include/SettingsLayout.h
+    // Bildschirm und Grobaufteilung, Maße in include/SettingsLayout.h
     constexpr int SCREEN_W = L::WIDTH;                ///< Display-Breite
     constexpr int SCREEN_H = L::HEIGHT;               ///< Display-Höhe
     constexpr int FOOTER_H = L::Frame::FOOTER_H;      ///< Höhe der Fußzeile
@@ -130,7 +128,7 @@ namespace
     constexpr int CLOCK_PUSH_X = L::Footer::CLOCK_X; ///< X-Startposition der Uhr
     constexpr int CLOCK_PUSH_Y = L::Footer::CLOCK_Y; ///< Y-Startposition der Uhr
 
-    // Zeit-Panel: drei Wahl-Zeilen oben, fünf Stepper-Spalten plus Set-Knopf unten
+    // Zeit-Panel: drei Wahlzeilen oben, darunter fünf Schrittgeberspalten mit dem Knopf zum Setzen rechts daneben, unten die Zeile des Sekundenzeigers
     constexpr int TIME_FIELD_H = L::Time::FIELD_H;           ///< Höhe einer Wahl-Zeile
     constexpr int TIME_FIELD_GAP = L::Time::FIELD_GAP;       ///< Abstand zwischen Wahl-Zeilen
     constexpr int TIME_FIELD_PAD_X = L::Time::FIELD_PAD_X;   ///< Innenabstand der Wahl-Zeile links/rechts
@@ -210,8 +208,7 @@ namespace
     constexpr int AUDIO_FT_DISP_X = L::SoundFooter::DISP_X;     ///< DotMatrix linke Kante
     constexpr int AUDIO_FT_VUP_CX = L::SoundFooter::UP_CX;      ///< Vol-Plus-Mitte
 
-    // Anzeige-Panel: zwei Abschnitte, oben die Röhrenwahl mit Vorschau, unten das VU-Meter.
-    // Alle Y-Werte sind Abstände zur Oberkante des Inhaltsbereichs.
+    // Anzeige-Panel: zwei Abschnitte, oben die Röhrenwahl mit Vorschau, unten das VU-Meter. Alle Y-Werte sind Abstände zur Oberkante des Inhaltsbereichs.
     constexpr int APPEARANCE_HINT_H = L::Appearance::HINT_H;           ///< Zeilenhöhe von ComfortaaBold20
     constexpr int APPEARANCE_SEC_LINE_DY = L::Appearance::SEC_LINE_DY; ///< Trennlinie unter dem Text der Überschrift
     constexpr int APPEARANCE_SEC1_Y = L::Appearance::SEC1_Y;           ///< Überschrift des ersten Abschnitts
@@ -227,9 +224,7 @@ namespace
     constexpr int APPEARANCE_ROW_H = L::Appearance::ROW_H;             ///< Höhe einer Wahlzeile
     constexpr int APPEARANCE_HINT_DY = L::Appearance::HINT_DY;         ///< Abstand der Hinweiszeile unter ihrer Wahlzeile
 
-    // Der Inhaltsbereich endet ohnehin 15 Bildpunkte über der Panelkante. Endet die letzte
-    // Hinweiszeile genau auf seiner Unterkante, stimmt dieser Abstand. Der Rest verteilt sich
-    // auf die Lücken darüber. Wer eine Zeile verschiebt, muss die Rechnung wieder aufgehen lassen.
+    // Der Inhaltsbereich endet ohnehin 13 Bildpunkte über der Panelkante. Endet die letzte Hinweiszeile genau auf seiner Unterkante, stimmt dieser Abstand. Der Rest verteilt sich auf die Lücken darüber. Wer eine Zeile verschiebt, muss die Rechnung wieder aufgehen lassen.
     static_assert(APPEARANCE_ROW2_Y + APPEARANCE_HINT_DY + APPEARANCE_HINT_H == CONTENT_H,
                   "Die letzte Hinweiszeile muss genau auf der Unterkante des Inhalts enden");
     constexpr int APPEARANCE_LABEL_W = L::Appearance::LABEL_W;  ///< Breite der Beschriftung links neben den Segmenten
@@ -500,7 +495,7 @@ bool Settings::setConfiguration(const Configuration &config, uint64_t revision)
         return false;
     if (m_loaded && revision == m_latestRevision)
         return true;
-    // Wie im Original endet eine angefangene Bestätigung, wenn die Sperre anderswo umgeschaltet wurde.
+    // Eine angefangene Bestätigung endet, wenn die Sperre anderswo umgeschaltet wurde.
     if (m_loaded && m_confirmPinDisable && config.pinLock != m_latest.pinLock)
     {
         m_confirmPinDisable = false;
@@ -537,8 +532,8 @@ bool Settings::setStatus(const Status &status)
     if (status.timeValid && !validDate(status.localTime))
         return false;
     const bool changed = !m_haveStatus ||
-                         // Laufzeit (minutengenau angezeigt) und Signalstärke stehen nur auf der Info-Seite, nativ kostet jedes Neuzeichnen der Seite spürbar Zeit.
-                         (m_panel == Panel::Info && (status.uptimeSeconds / 60 != m_status.uptimeSeconds / 60 || status.rssi != m_status.rssi || status.ftpEnabled != m_status.ftpEnabled)) ||
+                         // Laufzeit (minutengenau angezeigt) und Signalstärke stehen nur auf der Info-Seite, jedes Neuzeichnen einer Seite kostet spürbar Zeit.
+                         (m_panel == Panel::Info && (status.uptimeSeconds / 60 != m_status.uptimeSeconds / 60 || status.rssi != m_status.rssi)) ||
                          status.timeValid != m_status.timeValid || status.ntpConfirmed != m_status.ntpConfirmed ||
                          status.localTime.year != m_status.localTime.year || status.localTime.month != m_status.localTime.month || status.localTime.day != m_status.localTime.day || status.localTime.hour != m_status.localTime.hour || status.localTime.minute != m_status.localTime.minute ||
                          status.wifiConnected != m_status.wifiConnected || status.signalValid != m_status.signalValid ||
@@ -774,7 +769,7 @@ bool Settings::completeSave(uint32_t id, bool success, const Configuration &stor
     {
         if (error == Error::Conflict)
             m_conflict = true;
-        // Der Log-Schalter zeigt wie im Original weiter den gespeicherten Zustand, der Logger wurde nicht umgeschaltet.
+        // Der Log-Schalter zeigt weiter den gespeicherten Zustand, der Logger wurde nicht umgeschaltet.
         if (m_savedFields == SerialLogs)
             m_draft.serialLogs = m_baseline.serialLogs;
         if (m_savedFields == SecondHand)
@@ -782,7 +777,7 @@ bool Settings::completeSave(uint32_t id, bool success, const Configuration &stor
         if (m_savedFields == PinLock)
         {
             m_draft.pinLock = m_baseline.pinLock;
-            // Eine falsche PIN meldet wie im Original der Hinweis über den Punkten, die Seite wartet weiter auf die PIN.
+            // Eine falsche PIN meldet der Hinweis über den Punkten, die Seite wartet weiter auf die PIN.
             if (error == Error::Authentication)
             {
                 m_confirmPinDisable = m_pinMismatch = true;
@@ -819,7 +814,7 @@ bool Settings::completeSave(uint32_t id, bool success, const Configuration &stor
             notice(SettingsKey::Saved);
         else if (m_savedFields & 15)
             ask(Purpose::SavedWifi, SettingsKey::Saved, ot(OKey::SAVED_MSG));
-        else if (m_savedFields != SerialLogs && m_savedFields != PinLock && m_savedFields != SecondHand) // Log-Schalter und PIN-Sperre wirken still wie im Original, der Sekundenzeiger ebenso. Ihre Stellung zeigt das Ergebnis
+        else if (m_savedFields != SerialLogs && m_savedFields != PinLock && m_savedFields != SecondHand) // Log-Schalter und PIN-Sperre wirken still, der Sekundenzeiger ebenso. Ihre Stellung zeigt das Ergebnis
             notice(SettingsKey::Saved);
     }
     return true;
@@ -1032,15 +1027,17 @@ void Settings::save(AfterSave after, uint32_t only)
             action(after == AfterSave::Home ? RequestType::Home : RequestType::Restart);
         return;
     }
+    const uint32_t fields = changedFields() & (after == AfterSave::None ? panelFields() : UINT32_MAX) & only;
+    // Der Entwurf weicht nur auf anderen Seiten ab, für diese Seite gibt es nichts zu schreiben.
+    if (!fields)
+        return;
     if (!validateDraft())
         return;
     Request request;
     request.type = RequestType::Save;
-    request.configuration = m_draft;
-    request.changedFields = changedFields() & (after == AfterSave::None ? panelFields() : UINT32_MAX) & only;
+    request.changedFields = fields;
     request.baselineRevision = m_revision;
     request.configuration = m_baseline;
-    const auto fields = request.changedFields;
     for (size_t i = 0; i < 3; ++i)
         if (fields & (1u << i))
             request.configuration.profiles[i] = m_draft.profiles[i];
@@ -1750,7 +1747,7 @@ void Settings::drawPanelUkw(UiCanvas *spr)
     ukwStatusText(status, sizeof(status));
     drawProfileRow(spr, wifiRowRect(0), true, ot(OKey::UKW_SENDER), true, status, ukwStatusColor(), m_draft.ukwEnabled);
 
-    // Frequenz und Leistung wie Klangzeilen: Beschriftung links, Minus, Wert und Plus rechtsbündig.
+    // Frequenz und Leistung: Beschriftung links, Minus, Wert und Plus rechtsbündig.
     const SettingsTextKey labels[2] = {OKey::UKW_FREQUENCY, OKey::UKW_POWER};
     const uint16_t rahmen = farbe(Rolle::GemRahmen), taste = farbe(Rolle::GemTastenFlaeche), tastenText = farbe(Rolle::EinTastenText);
     for (int row = 0; row < 2; ++row)
@@ -2014,7 +2011,7 @@ void Settings::drawPanelLanguage(UiCanvas *spr)
     const uint16_t zeile = farbe(Rolle::EinZeile), zeileGewaehlt = farbe(Rolle::EinZeileGewaehlt), sektionSystem = farbe(Rolle::EinSektionSystem);
     const uint16_t textHell = farbe(Rolle::GemTextHell), text = farbe(Rolle::EinText);
 
-    // Rubriken wie im Original: Überschriften in der Sektionsfarbe, dazwischen eine Trennlinie
+    // Rubriken: Überschriften in der Sektionsfarbe, dazwischen eine Trennlinie
     spr->loadFont(ComfortaaBold20);
     spr->setTextDatum(ML_DATUM);
     spr->setTextColor(sektionSystem);
@@ -2273,7 +2270,6 @@ void Settings::drawPanelTimeWindow(UiCanvas *spr)
                 spr->drawRect(boxX + line, boxY + line, TIME_WINDOW_CHECK_SIZE - 2 * line, TIME_WINDOW_CHECK_SIZE - 2 * line, color);
             if (checked)
             {
-                // Haken des Originals: (-3,-1) (-1,2) (4,-4)
                 const int cx = boxX + TIME_WINDOW_CHECK_SIZE / 2;
                 const int cy = boxY + TIME_WINDOW_CHECK_SIZE / 2;
                 spr->drawWideLine(cx - 4, cy - 2, cx - 2, cy + 3, TIME_WINDOW_TICK_R, color);
@@ -2470,7 +2466,7 @@ void Settings::drawAppearanceEyeTiles(UiCanvas *spr)
 
         default:
         {
-            const float r = APPEARANCE_EYE_BOX / 2.0f - 1.25f; // Original 70/2-1
+            const float r = APPEARANCE_EYE_BOX / 2.0f - 1.25f;
             spr->drawSmoothCircle(cx, cy, r, RING_DICKE, ring, grund);
 
             if (static_cast<MagicEyeStyle>(i) == MagicEyeStyle::Em34)
@@ -2562,7 +2558,7 @@ void Settings::drawPanelScreen(UiCanvas *spr)
 {
     drawAppearanceSectionTitle(spr, APPEARANCE_SEC1_Y, OKey::SCREEN_SECTION_BRIGHTNESS);
 
-    // Aufbau wie eine Klangzeile: Beschriftung links, Minus, Wert und Plus rechtsbündig
+    // Beschriftung links, Minus, Wert und Plus rechtsbündig
     spr->loadFont(ComfortaaBold20);
     spr->setTextDatum(ML_DATUM);
     spr->setTextColor(farbe(Rolle::GemTextHell));
@@ -2736,7 +2732,7 @@ void Settings::drawPanelInfo(UiCanvas *spr)
     constexpr int ROW_H = L::Info::ROW_H;
     constexpr int ROW_PAD_X = L::Info::ROW_PAD_X;
     constexpr int I2C_LABEL_GAP = L::Info::I2C_LABEL_GAP; ///< Abstand zwischen I2C-Badge und Adressliste
-    constexpr int I2C_BOTTOM_GAP = L::Info::I2C_BOTTOM_GAP; ///< Abstand der I2C-Zeile zum unteren Rand
+    constexpr int I2C_BOTTOM_GAP = L::Info::I2C_BOTTOM_GAP; ///< Abstand der unteren I2C-Zeile zum unteren Rand
     constexpr float I2C_BADGE_COLOR_SCALE = 0.35f; ///< Abdunkelung der I2C-Badge-Farbe
     constexpr int SIGNAL_BAR_W = L::Info::SIGNAL_W;
     constexpr int SIGNAL_BAR_H = L::Info::SIGNAL_H;
@@ -2758,8 +2754,7 @@ void Settings::drawPanelInfo(UiCanvas *spr)
     char uptimeBuf[32] = {0};
     char uartBuf[24] = {0};
     char chipTempBuf[32] = {0};
-    char ftpBuf[48] = {0};
-    char i2cBuf[128] = {0};
+    char i2cBuf[sizeof(m_status.i2cInternalList)] = {0};
 
     const bool wifiOn = m_status.wifiConnected;
     const char *notConn = ot(OKey::INFO_NOT_CONNECTED);
@@ -2785,7 +2780,7 @@ void Settings::drawPanelInfo(UiCanvas *spr)
     stringutils::safeCopy(mcuBuf, "ESP32-P4");
     STRF(hardwareBuf, OKey::INFO_HARDWARE_FMT, static_cast<int>(m_status.flashBytes / (1024UL * 1024UL)), static_cast<int>(m_status.psramBytes / (1024UL * 1024UL)));
     snprintf(heapBuf, sizeof(heapBuf), "%lu KB", static_cast<unsigned long>(m_status.heapFree / 1024));
-    // Wie im Webportal: freier PSRAM in KB und Anteil frei / gesamt, beides abgerundet
+    // Freier PSRAM in KB und Anteil frei / gesamt, beides abgerundet
     if (m_status.psramBytes)
         STRF(psramFreeBuf, OKey::INFO_PSRAM_FREE_FMT, static_cast<unsigned long>(m_status.psramFree / 1024), static_cast<unsigned long>(static_cast<uint64_t>(m_status.psramFree) * 100 / m_status.psramBytes));
     else
@@ -2804,11 +2799,6 @@ void Settings::drawPanelInfo(UiCanvas *spr)
     }
     else
         stringutils::safeCopy(chipTempBuf, ot(OKey::INFO_CHIP_TEMP_NOT_CHECKED));
-    // Adresse mit Benutzer als FTP-URL, das Passwort gibt es nur im Webportal hinter der PIN.
-    if (m_status.ftpEnabled && wifiOn)
-        snprintf(ftpBuf, sizeof(ftpBuf), "%s, ftp://%s@%u.%u.%u.%u", ot(OKey::INFO_FTP_ON), FtpProtocol::User, m_status.ipv4[0], m_status.ipv4[1], m_status.ipv4[2], m_status.ipv4[3]);
-    else
-        stringutils::safeCopy(ftpBuf, ot(m_status.ftpEnabled ? OKey::INFO_FTP_ON : OKey::INFO_FTP_OFF));
     // Ergebnis des einmaligen Startscans. Es gibt nur einen Bus, für Touch und die Stecker J11 und J13.
     const BusScan scan = m_status.i2cInternal;
     stringutils::safeCopy(i2cBuf, scan == BusScan::NotChecked ? ot(OKey::INFO_I2C_NOT_CHECKED) : scan == BusScan::Blocked  ? ot(OKey::INFO_I2C_BUS_BLOCKED)
@@ -2822,7 +2812,7 @@ void Settings::drawPanelInfo(UiCanvas *spr)
         const char *value;
     };
 
-    // Linke Spalte: SSID, Host, IP, Gateway, MAC, Kanal, [Signal], NTP, Sync, FTP
+    // Linke Spalte: SSID, Host, IP, Gateway, MAC, Kanal, [Signal], NTP, Sync
     const InfoRow leftRowsTop[] = {
         {OKey::INFO_SSID, ssidBuf},
         {OKey::INFO_HOSTNAME, hostBuf},
@@ -2834,7 +2824,6 @@ void Settings::drawPanelInfo(UiCanvas *spr)
     const InfoRow leftRowsBot[] = {
         {OKey::INFO_NTP_SERVER, ntpBuf},
         {OKey::INFO_SYNC_STATUS, syncBuf},
-        {OKey::INFO_FTP, ftpBuf},
     };
 
     // Rechte Spalte: Firmware-Version, FW-Belegung, MCU, RAM, UART, Chiptemperatur, Heap, PSRAM, Uptime. Flash gesamt fehlt, weil die Firmware-Belegung in KB den wichtigeren Diagnosehinweis liefert.
@@ -2941,7 +2930,7 @@ void Settings::drawPanelInfo(UiCanvas *spr)
                   COL_W - 2 * ROW_PAD_X, LINE, trenner);
     leftY += ROW_H;
 
-    // Letzte drei Zeilen links: NTP-Server, Sync und FTP
+    // Letzte zwei Zeilen links: NTP-Server und Sync
     for (const InfoRow &row : leftRowsBot)
     {
         drawInfoRow(LEFT_X, COL_W, leftY, row);
@@ -2956,25 +2945,29 @@ void Settings::drawPanelInfo(UiCanvas *spr)
         rightY += ROW_H;
     }
 
-    const int i2cY = WORK_H - I2C_BOTTOM_GAP - ROW_H;
     const char *i2cLabel = reinterpret_cast<const char *>(ot(OKey::INFO_I2C));
     const int i2cLabelW = spr->textWidth(i2cLabel) + 2 * HDR_PAD_X;
+    const int i2cX = CONTENT_X + i2cLabelW + I2C_LABEL_GAP, i2cW = CONTENT_X + CONTENT_W - ROW_PAD_X - i2cX;
+    // Passt die Liste nicht in eine Zeile, bricht sie an einem Komma in die zweite um. Deren Platz bleibt sonst leer, damit das I2C-Feld immer an derselben Stelle steht.
+    char i2cFirst[sizeof(i2cBuf)];
+    stringutils::safeCopy(i2cFirst, i2cBuf);
+    while (spr->textWidth(i2cFirst) > i2cW)
+    {
+        char *comma = strrchr(i2cFirst, ',');
+        if (!comma)
+            break;
+        *comma = '\0';
+    }
+    const char *i2cRest = i2cBuf + strlen(i2cFirst);
+    const int i2cY = WORK_H - I2C_BOTTOM_GAP - L::Info::I2C_LINES * ROW_H;
     spr->fillSmoothRoundRect(CONTENT_X, i2cY + L::Info::I2C_BADGE_Y, i2cLabelW, HDR_H, BTN_R, scaleColor(farbe(Rolle::EinSektionVerbindung), I2C_BADGE_COLOR_SCALE));
     spr->setTextDatum(ML_DATUM);
     spr->setTextColor(textHell);
     spr->drawString(i2cLabel, CONTENT_X + HDR_PAD_X, i2cY + L::Info::I2C_BADGE_Y + HDR_H / 2);
-    // Passt die Liste nicht in die Zeile, entfallen die Leerzeichen nach den Kommas. Rest wird am Zeilenende abgeschnitten.
-    const int i2cX = CONTENT_X + i2cLabelW + I2C_LABEL_GAP, i2cW = CONTENT_X + CONTENT_W - ROW_PAD_X - i2cX;
-    if (spr->textWidth(i2cBuf) > i2cW)
-    {
-        size_t out = 0;
-        for (size_t in = 0; i2cBuf[in]; ++in)
-            if (!(i2cBuf[in] == ' ' && in > 0 && i2cBuf[in - 1] == ','))
-                i2cBuf[out++] = i2cBuf[in];
-        i2cBuf[out] = '\0';
-    }
-    spr->setClipRect(i2cX, i2cY, i2cW, ROW_H);
-    spr->drawString(i2cBuf, i2cX, i2cY + ROW_H / 2);
+    spr->setClipRect(i2cX, i2cY, i2cW, L::Info::I2C_LINES * ROW_H);
+    spr->drawString(i2cFirst, i2cX, i2cY + ROW_H / 2);
+    if (*i2cRest)
+        spr->drawString(i2cRest + 2, i2cX, i2cY + ROW_H + ROW_H / 2); // hinter Komma und Leerzeichen
     spr->clearClipRect();
 
     spr->unloadFont();
@@ -3057,7 +3050,7 @@ void Settings::changePinLock(bool enabled)
 
 namespace
 {
-    /** @brief Kopiert einen Sprite zeilenweise per memcpy in die Szene, begrenzt auf Szene und Ausschnitt. Ersetzt das teure pushSprite zwischen Sprites. */
+    /** @brief Kopiert einen Sprite zeilenweise per memcpy in die Szene, begrenzt auf Szene und Ausschnitt. pushSprite kopiert zwischen Sprites pixelweise und braucht deutlich länger. */
     void blit(UiCanvas &scene, UiCanvas &sprite, int x, int y, const SettingsUi::Rect &clip)
     {
         const int sceneW = scene.width(), sceneH = scene.height(), spriteW = sprite.width(), spriteH = sprite.height();
@@ -3167,6 +3160,12 @@ void Settings::hide()
     m_message.close();
     m_modal = Modal::None;
     m_afterSave = AfterSave::None;
+    // Eine angefangene Bestätigung zum Ausschalten der PIN-Sperre endet auch mit dem Verlassen der Einstellungen.
+    if (m_confirmPinDisable)
+    {
+        m_confirmPinDisable = false;
+        resetPinEntry();
+    }
 }
 
 void Settings::invalidate()
@@ -3364,7 +3363,7 @@ void Settings::drawFrame(bool paint)
         m_painter.fillRect(DIVIDER_X + LINE, 0, WORK_X - DIVIDER_X - LINE, VIEWPORT_H, grund);
         m_painter.fillRect(WORK_X, 0, SCREEN_W - WORK_X, WORK_Y, grund);
         m_painter.fillRect(WORK_X + WORK_W, WORK_Y, SCREEN_W - WORK_X - WORK_W, WORK_H, grund);
-        m_painter.loadFont(ComfortaaBold23); // Eine Stufe größer als das 1,25-fache der Originalschrift 16
+        m_painter.loadFont(ComfortaaBold23);
     }
     const OKey labels[] = {OKey::MENU_WIFI, OKey::MENU_BLUETOOTH, OKey::MENU_UKW, OKey::MENU_TIME, OKey::MENU_TIME_WINDOW, OKey::MENU_LANGUAGE, OKey::MENU_SECURITY, OKey::MENU_AUDIO, OKey::MENU_APPEARANCE, OKey::MENU_THEME, OKey::MENU_SCREEN, OKey::MENU_INFO};
     static_assert(sizeof(labels) / sizeof(labels[0]) == PanelCount, "Ein Menütext je Seite");
@@ -3557,7 +3556,7 @@ bool Settings::drawAppearanceLevel(bool force)
 
 void Settings::drawClock()
 {
-    // Font7 unskaliert wie die Uhren von Radio und SD-Player. Das Original skaliert mit Textgröße 0,75
+    // Font7 unskaliert
     const uint16_t ziffern = farbe(Rolle::UhrDigitalZiffern), spur = farbe(Rolle::UhrDigitalSpur);
     m_clock.fillSprite(farbe(Rolle::GemGrund));
     m_clock.setFont(&fonts::Font7);
@@ -4054,7 +4053,7 @@ void Settings::activate(int id)
         m_panel = static_cast<Panel>(id);
         m_manualInit = false;
         m_menuDirty = true;
-        // Eine angefangene Bestätigung zum Ausschalten der PIN-Sperre endet wie im Original mit dem Seitenwechsel.
+        // Eine angefangene Bestätigung zum Ausschalten der PIN-Sperre endet mit dem Seitenwechsel.
         if (m_confirmPinDisable)
         {
             m_confirmPinDisable = false;
@@ -4222,7 +4221,7 @@ void Settings::activate(int id)
         edited();
         break;
     case SerialLogsToggle:
-        // Wirkt wie im Original sofort und wird ohne „speichern“ gesichert. Eine offene Sprachwahl bleibt Entwurf. Kommt kein Speicherauftrag zustande, bleibt der gespeicherte Zustand stehen.
+        // Wirkt sofort und wird ohne „speichern“ gesichert. Eine offene Sprachwahl bleibt Entwurf. Kommt kein Speicherauftrag zustande, bleibt der gespeicherte Zustand stehen.
         if (m_pendingId)
             break;
         m_draft.serialLogs = !m_draft.serialLogs;
@@ -4242,7 +4241,7 @@ void Settings::activate(int id)
         redraw();
         break;
     case PinLockToggle:
-        // Wirkt wie im Original sofort. Zum Ausschalten nimmt der Nummernblock erst die aktuelle PIN an, ein zweiter Tipp bricht das ab.
+        // Wirkt sofort. Zum Ausschalten nimmt der Nummernblock erst die aktuelle PIN an, ein zweiter Tipp bricht das ab.
         if (m_pendingId)
             break;
         resetPinEntry();

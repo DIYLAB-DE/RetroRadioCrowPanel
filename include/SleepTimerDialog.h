@@ -129,6 +129,12 @@ public:
      */
     void getRemainingTime(int &minutes, int &seconds) const;
 
+    /**
+     * @brief Gibt die gewählte Gesamtdauer des laufenden Sleep-Timers zurück
+     * @return Dauer in Sekunden, 0 ohne laufenden Timer
+     */
+    uint32_t totalSeconds() const;
+
     /** @brief Beendet Dialog und laufenden Countdown ohne Auswahl- oder Ablaufcallback. */
     void cancel()
     {
@@ -140,24 +146,24 @@ public:
 
 private:
     /**
-     * @brief Layoutmaße für 1024x600 (Originalwerte bei 800x480 jeweils angegeben)
+     * @brief Layoutmaße für 1024x600
      */
     struct UIConfig
     {
-        static constexpr int PADDING = 25;         ///< Innenabstand, Original 20
-        static constexpr int BORDER_RADIUS = 5;    ///< Eckenradius, Original 4
-        static constexpr int BORDER = 2;           ///< Dialograhmen, Original 1
-        static constexpr int TITLE_Y_OFFSET = 13;  ///< Original 10
-        static constexpr int TITLE_Y_SHIFT = 10;   ///< Zusätzlicher Versatz der Titelzeile, Original 8
-        static constexpr int SEPARATOR_Y = 60;     ///< Original 48
-        static constexpr int SEPARATOR_HEIGHT = 3; ///< Original 2
-        static constexpr int MESSAGE_Y = 81;       ///< Original 65
+        static constexpr int PADDING = 25;         ///< Innenabstand
+        static constexpr int BORDER_RADIUS = 5;    ///< Eckenradius
+        static constexpr int BORDER = 2;           ///< Dialograhmen
+        static constexpr int TITLE_Y_OFFSET = 13;
+        static constexpr int TITLE_Y_SHIFT = 10;   ///< Zusätzlicher Versatz der Titelzeile
+        static constexpr int SEPARATOR_Y = 60;
+        static constexpr int SEPARATOR_HEIGHT = 3;
+        static constexpr int MESSAGE_Y = 81;
 
         // Tasten
-        static constexpr int BUTTON_HEIGHT = 56;        ///< Original 45
-        static constexpr int BUTTON_SPACING = 19;       ///< Original 15, 18,75 aufgerundet, das Raster 56 + 19 = 75 ist genau 1,25 x 60
-        static constexpr int BUTTON_BORDER = 2;         ///< Original 1
-        static constexpr int BUTTON_BORDER_PRESSED = 3; ///< Original 2
+        static constexpr int BUTTON_HEIGHT = 56;
+        static constexpr int BUTTON_SPACING = 19;       ///< Ergibt mit BUTTON_HEIGHT ein Raster von 75
+        static constexpr int BUTTON_BORDER = 2;
+        static constexpr int BUTTON_BORDER_PRESSED = 3;
         static constexpr int MATRIX_ROWS = 2;           ///< Zeilen der Optionstasten
         static constexpr int MATRIX_COLS = 3;           ///< Spalten der Optionstasten
     };

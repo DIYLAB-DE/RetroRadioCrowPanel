@@ -113,7 +113,7 @@ private:
     int32_t m_startX = 0, m_startY = 0;
 };
 
-/** @brief Reine Zeitfenster-Zustandsmaschine aus RetroRadio. Der Aufrufer übernimmt Sperre, Audiostopp und Hintergrundbeleuchtung. */
+/** @brief Reine Zeitfenster-Zustandsmaschine. Der Aufrufer übernimmt Sperre, Audiostopp und Hintergrundbeleuchtung. */
 class CrowPanelTimeWindow
 {
 public:

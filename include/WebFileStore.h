@@ -77,7 +77,7 @@ public:
         return m_store.treeActive();
     }
 
-    /** @brief Benennt eine Datei oder einen Ordner um oder verschiebt sie, ohne ein vorhandenes Ziel zu überschreiben. Ein Ziel, das sich nur in Groß- und Kleinschreibung unterscheidet, gilt auf FAT als derselbe Eintrag und ist erlaubt. @return 200, 409 Exists, 400 Inside, wenn ein Ordner in sich selbst verschoben würde, 404 ohne Quelle oder Zielordner, 400 bei ungültigem Pfad oder der Wurzel, sonst 500. Ein gleiches Ziel ändert nichts und ergibt 200. */
+    /** @brief Benennt eine Datei oder einen Ordner um oder verschiebt sie, ohne ein vorhandenes Ziel zu überschreiben. Ein Ziel, das sich nur in Groß- und Kleinschreibung unterscheidet, gilt auf FAT als derselbe Eintrag und ist erlaubt. @return 200, 409 Exists, 400 Inside, wenn ein Ordner in sich selbst verschoben würde (verglichen ohne Groß- und Kleinschreibung, nur ASCII), 404 ohne Quelle oder Zielordner, 400 bei ungültigem Pfad oder der Wurzel, sonst 500. Ein gleiches Ziel ändert nichts und ergibt 200. */
     Result rename(const char *from, const char *to);
 
 private:

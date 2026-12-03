@@ -12,7 +12,6 @@
 #include "fonts/LeagueGothicCond43.h"
 #include "fonts/OrbitronLight40.h"
 
-// Originale Zeichenkerne aus DIYLAB-DE/RetroRadio ea4229a34fb39faaff23619092cf09cafb8c51cf, Gfx.cpp. GPL-3.0, siehe referenz/RetroRadio-LICENSE.
 /**
  * @brief Zeichnet einen geglätteten Kreisring über den Pixelzeichner drawPixel(x, y, Farbe). r und thickness in Pixeln, thickness wird auf r begrenzt
  */
@@ -440,19 +439,19 @@ namespace
     constexpr float EM11_CROSSWISE_MAX_DEG = 70.0f;    ///< Öffnungswinkel der waagerechten Leuchtsektoren bei Vollausschlag
     constexpr float EM11_CROSSWISE_DELAY = 0.15f;      ///< Pegel, ab dem die waagerechten Sektoren merklich öffnen
 
-    // Die EM80 ist keine Scheibe, sondern ein stehender Rundbogen mit senkrechten Seiten, halbkreisförmiger Oberkante und gerader Unterkante. Zwei schmale Schattenstrahlen laufen an der Bodenmitte zusammen und teilen den Schirm in DREI Leuchtfächer: einen mittleren, der mit dem Pegel aufklappt, und zwei äußere in den unteren Ecken, die dabei mitwachsen. Die Winkel sind an der Schattenbild-Tafel gemessen und lassen sich frei nachstellen.
+    // Die EM80 ist keine Scheibe, sondern ein stehender Rundbogen mit senkrechten Seiten, halbkreisförmiger Oberkante und gerader Unterkante. Zwei schmale Schattenstrahlen laufen an der Bodenmitte zusammen und teilen den Schirm in drei Leuchtfächer: einen mittleren, der mit dem Pegel aufklappt, und zwei äußere in den unteren Ecken, die dabei mitwachsen. Die Winkel sind an der Schattenbild-Tafel gemessen.
     constexpr float EM80_RING_THICKNESS = 4.0f;       ///< Breite des dunklen Rahmens um den Leuchtschirm in Pixeln
     constexpr float EM80_INNER_MIN_DEG = 5.0f;        ///< Innenkante der Schattenstrahlen bei Pegel 0, zugleich der halbe Winkel des mittleren Fächers
     constexpr float EM80_INNER_MAX_DEG = 38.0f;       ///< Innenkante der Schattenstrahlen bei Vollausschlag
     constexpr float EM80_OUTER_OPEN_DEG = 80.0f;      ///< Außenkante der Schattenstrahlen bei Pegel 0, dahinter beginnen die äußeren Fächer
     constexpr float EM80_OUTER_CLOSED_DEG = 46.0f;    ///< Außenkante der Schattenstrahlen bei Vollausschlag
-    constexpr float EM80_WEDGE_AA = 1.2f;             ///< Halbe Breite der Strahlenkanten in Pixeln, in der Vorlage weicher als der Schirmrand
+    constexpr float EM80_WEDGE_AA = 1.2f;             ///< Halbe Breite der Strahlenkanten in Pixeln, weicher als der Schirmrand
     constexpr float EM80_BRIGHTNESS_BASE = 172.0f;    ///< Helligkeit in den Leuchtfächern
     constexpr float EM80_RADIAL_BASE = 0.70f;         ///< Helligkeit der Leuchtfächer am Zusammenlauf
     constexpr float EM80_RADIAL_SPAN = 0.30f;         ///< Helligkeitszuwachs der Leuchtfächer bis zur Schirmoberkante
     constexpr float EM80_EDGE_BAND = 1.4f;            ///< Weicher Auslauf des Leuchtschirms nach außen in Pixeln
 
-    // Die EM84 ist ein Leuchtband. Zwei Balken wachsen von beiden Enden zur Mitte. Bei Vollausschlag treffen sie sich und lassen nur einen dünnen dunklen Steg stehen. Das Verhältnis des Leuchtschirms stammt aus der Schattenbild-Tafel, die das Band liegend zeigt. Hier steht es hochkant, weil das besser in die RetroSkala passt.
+    // Die EM84 ist ein Leuchtband. Zwei Balken wachsen von beiden Enden zur Mitte. Bei Vollausschlag treffen sie sich und lassen nur einen dünnen dunklen Steg stehen. Das Verhältnis des Leuchtschirms stammt aus der Schattenbild-Tafel, die das Band liegend zeigt. Hier steht es hochkant.
     constexpr float EM84_RING_THICKNESS = 4.0f;    ///< Breite des dunklen Rahmens um den Leuchtschirm in Pixeln
     constexpr float EM84_CORNER = 3.0f;            ///< Eckenradius des Leuchtschirms in Pixeln
     constexpr float EM84_BAR_MIN = 0.08f;          ///< Leuchtlänge je Balken bei Pegel 0 als Anteil der halben Schirmbreite
@@ -600,7 +599,7 @@ static inline float eyeRamp(float x, float edge0, float invSpan)
 }
 
 /**
- * @brief Füllt die Größen, die beide Bauformen gemeinsam haben
+ * @brief Füllt die Größen, die beide runden Bauformen gemeinsam haben
  */
 static void eyePrepareShared(EyeSetup &s, float r, float axisAngle)
 {
@@ -817,7 +816,7 @@ static EyeSetup eyePrepareEm84(float halfWidth, float halfHeight, float level, u
     s.invBarAaSpan = 1.0f / (2.0f * EM84_BAR_AA);
     s.invBandHalfLength = 1.0f / fmaxf(1.0f, screenHalfHeight);
 
-    // Weiche Kanten und Randbogen wie bei den runden Bauformen
+    // Weiche Kanten und Randbogen des Leuchtbands
     s.invAaSpan = 1.0f / (2.0f * EYE_EDGE_AA);
     s.invEdgeBand = 1.0f / EM84_EDGE_BAND;
     s.rimInnerDepth = EYE_RIM_INNER_MIN;
@@ -1064,7 +1063,7 @@ static inline void eyeShadeFramedScreen(EyeSample &out, const EyeSetup &s, float
 /**
  * @brief Berechnet Farbe und Deckung der EM80 an einem Punkt relativ zur Mitte des umschließenden Rechtecks
  *
- * Zwei Schattenstrahlen laufen an der Bodenmitte zusammen und teilen den Schirm in drei Leuchtfächer: der mittlere liegt innerhalb ihrer Innenkante, die beiden äußeren jenseits ihrer Außenkante. In den Strahlen glimmt der Schirm weiter, wie es die Vorlage zeigt. Alle Randabstände laufen über eyeArchDepth und bleiben damit wurzelfrei.
+ * Zwei Schattenstrahlen laufen an der Bodenmitte zusammen und teilen den Schirm in drei Leuchtfächer: der mittlere liegt innerhalb ihrer Innenkante, die beiden äußeren jenseits ihrer Außenkante. In den Strahlen glimmt der Schirm weiter. Alle Randabstände laufen über eyeArchDepth und bleiben damit wurzelfrei.
  */
 static EyeSample eyeSampleEm80(const EyeSetup &s, float dx, float dy)
 {
@@ -1128,7 +1127,7 @@ static EyeSample eyeSampleEm84(const EyeSetup &s, float dx, float dy)
     const float along = fabsf(dy);
     const float visible = eyeRamp(along - s.gapHalfLength, -EM84_BAR_AA, s.invBarAaSpan);
 
-    // Die Balken werden zu den Enden hin heller, wie die runden Bauformen zum Schirmrand.
+    // Die Balken werden zu den Enden hin heller.
     const float reach = fminf(along * s.invBandHalfLength, 1.0f);
     const float radial = EM84_RADIAL_BASE + EM84_RADIAL_SPAN * reach * reach;
 

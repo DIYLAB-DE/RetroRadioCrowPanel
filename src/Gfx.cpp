@@ -3,7 +3,6 @@
 #include "Thema.h"
 #include <new>
 
-// Sprite-Verwaltung und Farbhelfer aus RetroRadio, ea4229a34fb39faaff23619092cf09cafb8c51cf.
 namespace
 {
     constexpr uint8_t RAINBOW_COLOR_COUNT = sizeof(Farbtabellen::regenbogen) / sizeof(Farbtabellen::regenbogen[0]); ///< Anzahl der Farben im zyklischen RGB565-Verlauf

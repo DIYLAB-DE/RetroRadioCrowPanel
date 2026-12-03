@@ -188,7 +188,7 @@ bool AudioManager::isValidMetadataString(const char *str) const
     // Zu kurz -> ist verdächtig
     if (len <= MIN_STRING_LENGTH_SUSPICIOUS)
     {
-        // Prüfen ob alle Zeichen > 0x7F (High-Bytes = wahrscheinlich verstümmelt)
+        // Nur Zeichen über 0x7F: wahrscheinlich verstümmelt
         bool allHighBytes = true;
         for (size_t i = 0; i < len; i++)
         {
@@ -313,10 +313,9 @@ bool AudioManager::cleanId3String(const char *input, char *output, size_t maxLen
 
     size_t len = strlen(input);
 
-    // UTF-16 BOM erkennen und ignorieren (Library kann es nicht dekodieren)
+    // Einen Text mit UTF-16-BOM liefert audio-lite verstümmelt, er wird verworfen.
     if (len >= 2 && ((unsigned char)input[0] == UTF16_BOM_BYTE1 && (unsigned char)input[1] == UTF16_BOM_BYTE2))
     {
-        // UTF-16 erkannt - Library hat es verstümmelt, ignorieren
         output[0] = '\0';
         return false;
     }
@@ -542,8 +541,7 @@ void AudioManager::task_processAudioSamples32(int32_t *outBuff, int16_t validSam
     if (!outBuff || validSamples <= 0)
         return;
 
-    // Lücke: Der Abstand zum vorigen Block übersteigt dessen Dauer und den Inhalt der I2S-DMA-Puffer, der Ausgang lief also leer und sendete Nullen.
-    // Die ersten Blöcke nach einem Start zählen nicht, dort füllt audio-lite die noch leeren DMA-Puffer in Teilstücken.
+    // Lücke: Der Abstand zum vorigen Block übersteigt dessen Dauer und den Inhalt der I2S-DMA-Puffer, der Ausgang lief also leer und sendete Nullen. Die ersten Blöcke nach einem Start zählen nicht, dort füllt audio-lite die noch leeren DMA-Puffer in Teilstücken.
     const uint32_t now = millis(), last = m_lastPcm.load(), rate = m_audio ? m_audio->getSampleRate() : 0;
     m_startBlocks = last ? std::min<uint32_t>(m_startBlocks + 1, PcmGapStartBlocks) : 0;
     if (m_startBlocks >= PcmGapStartBlocks && rate && now - last > m_blockMs + I2sDmaDescriptors * I2sDmaFrames * 1000u / rate + PcmGapMarginMs)
@@ -614,8 +612,7 @@ void AudioManager::task_processAudioSamples32(int32_t *outBuff, int16_t validSam
     m_peakLeft = static_cast<float>(currentMaxL) * PEAK_SCALE_FACTOR;
     m_peakRight = static_cast<float>(currentMaxR) * PEAK_SCALE_FACTOR;
 
-    // Der zentral gemeldete Hardware-Stummzustand setzt Messwerte und Samples für die Anzeige auf null, der PCM-Abgriff liegt vor der Stummschaltung.
-    // Pegel 0 am Drehknopf gilt für die Anzeige ebenso als stumm, weil der Knopf dann das Stummsymbol zeigt. Der Softwarepegel liegt hinter der Messstelle.
+    // Der zentral gemeldete Hardware-Stummzustand setzt Messwerte und Samples für die Anzeige auf null, der PCM-Abgriff liegt vor der Stummschaltung. Pegel 0 am Drehknopf gilt für die Anzeige ebenso als stumm, weil der Knopf dann das Stummsymbol zeigt. Der Softwarepegel liegt hinter der Messstelle.
     if (m_muted.load(std::memory_order_relaxed) || m_loudnessVolume.load(std::memory_order_relaxed) == 0)
     {
         memset(m_sampleBufferLeft, 0, static_cast<size_t>(samplesToProcess) * sizeof(int16_t));
@@ -927,7 +924,7 @@ void AudioManager::radioTask(void *context)
             if (balance != manager.m_balance.load())
             {
                 balance = manager.m_balance.load();
-                // audio-lite erwartet wie im Original -16 bis 16, ganz außen ist der andere Kanal 16 dB leiser.
+                // audio-lite erwartet -16 bis 16, ganz außen ist der andere Kanal 16 dB leiser.
                 audio.setBalance(balance);
             }
             Tuning tuning;
@@ -955,7 +952,7 @@ void AudioManager::radioTask(void *context)
                 audio.settings.FREQ_LS_HZ = tuning.low;
                 audio.settings.FREQ_PEAK_HZ = tuning.mid;
                 audio.settings.FREQ_HS_HZ = tuning.high;
-                // Wie applyAudioTone in RetroRadio (ea4229a): Loudness hebt Tiefen um bis zu 8 dB und Höhen um bis zu 3 dB an und wirkt oberhalb von Pegel 90 nicht mehr.
+                // Loudness hebt Tiefen um bis zu 8 dB und Höhen um bis zu 3 dB an und wirkt oberhalb von Pegel 90 nicht mehr.
                 const float factor = static_cast<float>(tuning.loudness) / 100.0f * (loudnessVolume < 90 ? static_cast<float>(90 - loudnessVolume) / 90.0f : 0.0f);
                 auto clamp = [](float value)
                 {

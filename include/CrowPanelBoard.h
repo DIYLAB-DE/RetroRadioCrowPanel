@@ -9,7 +9,7 @@ namespace CrowPanelBoard
 {
     constexpr uint8_t I2cSda = 45;              ///< I2C-Bus mit Touch, STC8, optionaler DS1307 und den Steckern J11/J13 (IO-Domäne aus LDO4)
     constexpr uint8_t I2cScl = 46;
-    constexpr uint32_t I2cFrequency = 100000;   ///< wie im Original-RetroRadio, eine DS1307 verträgt nicht mehr
+    constexpr uint32_t I2cFrequency = 100000;   ///< eine DS1307 verträgt nicht mehr
     constexpr int8_t I2sMclk = -1;              ///< kein MCLK, die NS4168 brauchen keinen
     constexpr uint8_t I2sBclk = 22;             ///< I2S-Bittakt (GPIO)
     constexpr uint8_t I2sLrck = 21;             ///< I2S-Wortauswahl (GPIO)

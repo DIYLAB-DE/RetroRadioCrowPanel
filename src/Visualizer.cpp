@@ -29,8 +29,7 @@ namespace
     constexpr float VU_RAD_TO_DEG = 57.29578f; ///< Umrechnung von Radiant in Grad
     constexpr uint8_t VU_RAINBOW_GREEN = 64; ///< Grüner Startpunkt des VU-Farbverlaufs bis Rot bei Index 0
 
-    // Lage und Länge der Nadel, wie das Sprite und sein Drehpunkt sie vorgeben. Daraus folgt, welchen Bereich sie
-    // in einer Bildzeile bedeckt. Originalwerte für das 218x70-Blatt, VuGeometry leitet die Werte der jeweiligen Zeichenfläche ab.
+    // Lage und Länge der Nadel, wie das Sprite und sein Drehpunkt sie vorgeben. Daraus folgt, welchen Bereich sie in einer Bildzeile bedeckt. Werte für das 218x70-Blatt, VuGeometry leitet die Werte der jeweiligen Zeichenfläche ab.
     constexpr int VU_PLATE_W = 218;               ///< Breite des Skalenblatts
     constexpr int VU_PLATE_H = 70;                ///< Höhe des Skalenblatts
     constexpr int VU_PLATE_H_MAX = 88;            ///< Höhe des nativen 1,25-fachen Blatts, bemisst die Spannenpuffer
@@ -42,8 +41,7 @@ namespace
 
     constexpr float VU_NEEDLE_R_MARGIN = 5.0f; ///< Zuschlag auf die Nadelradien: Der Radius wird an der Mittellinie gemessen, die Ecken des Balkens reichen darüber hinaus. Ohne ihn blieben an Spitze und Fuß ein bis zwei Zeilen ungelöscht
 
-    // Die Spannen liegen fest im Speicher statt auf dem Stapel: Sie werden nur nacheinander gebraucht,
-    // und der Zeichenweg läuft ausschließlich im Oberflächentask. Alt und Neu: Nadelstellung im vorigen und im neuen Bild.
+    // Die Spannen liegen fest im Speicher statt auf dem Stapel: Sie werden nur nacheinander gebraucht, und der Zeichenweg läuft ausschließlich im Oberflächentask. Alt und Neu: Nadelstellung im vorigen und im neuen Bild.
     int16_t g_vuSpanAltVon[VU_PLATE_H_MAX], g_vuSpanAltBis[VU_PLATE_H_MAX];
     int16_t g_vuSpanNeuVon[VU_PLATE_H_MAX], g_vuSpanNeuBis[VU_PLATE_H_MAX];
 
@@ -100,9 +98,7 @@ namespace
         }
     }
 
-    // Fenster der Spektrumanzeige: Bei Hann-Fenster und 1024 Punkten liegt die Summe aller Bänder rund 53 dB über
-    // dem Effektivwert in dBFS, das stärkste Einzelband einige Dezibel darunter. Die Oberkante liegt deshalb 50 dB
-    // über dem Bezugspegel des VU-Meters, damit passen Spektrum und Zeiger zum selben Programm.
+    // Fenster der Spektrumanzeige: Bei Hann-Fenster und 1024 Punkten liegt die Summe aller Bänder rund 53 dB über dem Effektivwert in dBFS, das stärkste Einzelband einige Dezibel darunter. Die Oberkante liegt deshalb 50 dB über dem Bezugspegel des VU-Meters, damit passen Spektrum und Zeiger zum selben Programm.
     constexpr float SPECTRUM_TOP_OVER_REFERENCE = 50.0f; ///< Oberkante des Spektrumfensters über dem VU-Bezugspegel in dB
     constexpr float SPECTRUM_SPAN_DB = 36.0f;            ///< Höhe des Spektrumfensters in dB
     constexpr float SPECTRUM_MIN_HZ = 86.0f; ///< Untere Frequenzgrenze aller Spektren
@@ -121,8 +117,7 @@ namespace
     constexpr float VU_DAMPING = 0.81f;           ///< Dämpfungsgrad
     constexpr float VU_OMEGA_TIMES_TIME = 4.03f;  ///< Kreisfrequenz mal Zeitparameter
 
-    // Die Bewegungsgleichung wird schrittweise integriert. Zu große Schritte machen die Rechnung
-    // unruhig, deshalb wird ein langes Bildintervall in mehrere kleine zerlegt.
+    // Die Bewegungsgleichung wird schrittweise integriert. Zu große Schritte machen die Rechnung unruhig, deshalb wird ein langes Bildintervall in mehrere kleine zerlegt.
     constexpr float VU_MAX_STEP = 0.005f; ///< Größter Integrationsschritt in Sekunden
     constexpr int VU_MAX_STEPS = 32;      ///< Höchstzahl der Schritte je Bild
 }
@@ -216,7 +211,7 @@ bool Visualizer::init(Gfx &tft, const VisualizerGeometry &geometry)
     if (geometry.scale != 1.0f && geometry.scale != 1.25f)
         return false;
     m_geometry = geometry;
-    // Die Zeichenfläche muss den gesamten Originalbereich (341..800, 354..480) aufnehmen
+    // Die Zeichenfläche muss den gesamten Bezugsbereich (341..800, 354..480) aufnehmen
     if (gx(341) < 0 || gy(354) < 0 || tft.width() < gx(800) || tft.height() < gy(480))
         return false;
     m_areaX = gx(VIS_AREA_X);
@@ -547,8 +542,7 @@ void Visualizer::toggleVisSubMode()
 
         LOG_INFO_F("Analog-VU-Fassung gewechselt zu: %d", static_cast<int>(m_analogVUStyle));
 
-        // Anders als bei den übrigen Stilen hängt hier auch die Farbe des Zeigersprites am Stil,
-        // er wird nur beim Init gefüllt, deshalb den Modus neu aufsetzen
+        // Anders als bei den übrigen Stilen hängt hier auch die Farbe des Zeigersprites am Stil, er wird nur beim Init gefüllt, deshalb den Modus neu aufsetzen
         initVisMode(m_visMode);
         break;
     }
@@ -625,8 +619,7 @@ void Visualizer::drawVis(bool init, float rmsLeft, float rmsRight, float peakLef
         break;
     case VisMode::VIS_GONIO:
         drawGonio(init, peakLeft, peakRight);
-        // Der Balken zeigt den Effektivwert, wie das analoge und das digitale Instrument auch.
-        // Die Spitzenwerte bleiben den beiden Lampen unter dem Verstärkungsfaktor vorbehalten.
+        // Der Balken zeigt den Effektivwert. Die Spitzenwerte bleiben den beiden Lampen unter dem Verstärkungsfaktor vorbehalten.
         drawGonioVU(init, rmsLeft, rmsRight);
         break;
     }
@@ -785,9 +778,7 @@ void Visualizer::drawAnalogVU(bool init, float rmsLeft, float rmsRight)
 
     m_lastUpdate_analog = currentTime;
 
-    // Die Bewegungsgleichung wird in festen kleinen Schritten gerechnet, deren Zahl begrenzt ist. Ein langes
-    // Bildintervall würde die Schritte deshalb strecken und die Rechnung aufschaukeln lassen. Beim allerersten
-    // Aufruf steht der Zeitstempel noch bei null, das Intervall betrüge dann die gesamte Laufzeit seit dem Start.
+    // Die Bewegungsgleichung wird in festen kleinen Schritten gerechnet, deren Zahl begrenzt ist. Ein langes Bildintervall würde die Schritte deshalb strecken und die Rechnung aufschaukeln lassen. Beim allerersten Aufruf steht der Zeitstempel noch bei null, das Intervall betrüge dann die gesamte Laufzeit seit dem Start.
     if (deltaTime > VU_MAX_STEPS * VU_MAX_STEP)
         deltaTime = VU_MAX_STEPS * VU_MAX_STEP;
 
@@ -804,8 +795,7 @@ void Visualizer::drawAnalogVU(bool init, float rmsLeft, float rmsRight)
 
     const float schrittZeit = deltaTime / static_cast<float>(schritte);
 
-    // Nur der Streifen wird aufgefrischt, den die Nadel verlassen oder neu eingenommen hat. Ein volles Blatt
-    // hat im Original gut 15 000 Bildpunkte, der Streifen wenige hundert.
+    // Nur der Streifen wird aufgefrischt, den die Nadel verlassen oder neu eingenommen hat. Ein volles Blatt hat schon mit 218x70 gut 15 000 Bildpunkte, der Streifen wenige hundert.
     auto processChannel = [&](float rms, float &pastVal, float &velocity, float &lastRendered, Gfx_Sprite *spr, int x, int y)
     {
         if (!spr)
@@ -888,7 +878,7 @@ void Visualizer::drawDigitalVU(bool init, float rmsLeft, float rmsRight, float p
     if (!m_playing)
         rmsLeft = rmsRight = peakLeft = peakRight = 0.0f;
 
-    // Zeilenlagen in Originalkoordinaten werden über ihre Endpunkte auf die Zeichenfläche abgebildet
+    // Zeilenlagen in Bezugskoordinaten werden über ihre Endpunkte auf die Zeichenfläche abgebildet
     const int VU_W = gl(440);
     const int RMS_HEIGHT = gy(VIS_AREA_Y + 18) - m_areaY;
     const int RMS_PEAK_WIDTH = gl(1);
@@ -1192,7 +1182,7 @@ void Visualizer::drawDigitalVU(bool init, float rmsLeft, float rmsRight, float p
             buffer[x] = bswap16(color);
         }
 
-        // Der Balken ist im Original eine Zeile hoch, bei Faktor 1,25 ebenfalls
+        // Der Balken ist bei Faktor 1 und 1,25 eine Zeile hoch
         for (int y = 1; y < spr->height(); y++)
             memcpy(&buffer[y * VU_W], &buffer[0], VU_W * sizeof(uint16_t));
     };
@@ -1437,9 +1427,7 @@ void Visualizer::drawSpectrum(bool init)
                     const float im = m_fft_output[bin].i;
                     bandPower += (re * re + im * im) * weight;
                 }
-                // Ein klassisches Band, das schmaler ist als der Abstand der FFT-Stützstellen, enthält bei manchen Abtastraten keine
-                // (bei 48 kHz 516 bis 559 Hz, ab 88,2 kHz mehrere Bassbänder) und bliebe immer unten. Seine Leistung wird an der
-                // Bandmitte zwischen den beiden benachbarten Stützstellen interpoliert, Bänder über der Nyquistfrequenz bleiben leer.
+                // Ein klassisches Band, das schmaler ist als der Abstand der FFT-Stützstellen, enthält bei manchen Abtastraten keine (bei 48 kHz 516 bis 559 Hz, ab 88,2 kHz mehrere Bassbänder) und bliebe immer unten. Seine Leistung wird an der Bandmitte zwischen den beiden benachbarten Stützstellen interpoliert, Bänder über der Nyquistfrequenz bleiben leer.
                 if (!centered && endBin <= firstBin && firstBin > 0 && firstBin < FFT_BIN_COUNT)
                 {
                     const float center = 0.5f * (cutoffFreqs[band] + cutoffFreqs[band + 1]) * FFT_N / sampleRate;
@@ -1488,7 +1476,7 @@ void Visualizer::drawSpectrum(bool init)
         if (centered || !bandChanged)
             continue;
 
-        // Gleichmäßig über die ganze Fläche verteilt wie das mittige Spektrum, nativ ergibt das 7 und 8 px breite Balken bei 3 px Lücke.
+        // Gleichmäßig über die ganze Fläche verteilt, nativ ergibt das 5 und 6 px breite Balken bei 3 px Lücke.
         const int x = band * (m_areaW + CLASSIC_GAP) / BAND_COUNT;
         const int width = (band + 1) * (m_areaW + CLASSIC_GAP) / BAND_COUNT - x - CLASSIC_GAP;
         const int bar_top = m_areaH - b.currentPos;
@@ -2112,7 +2100,7 @@ void Visualizer::drawWave(bool init)
     const bool stacked = m_waveformStyle == WaveformStyle::STACKED;
     const int midL = stacked ? m_areaH / 4 : m_areaH / 2;
     const int midR = stacked ? 3 * m_areaH / 4 : midL;
-    const int stroke = gl(1); // Strichstärke des Originals: 1 Pixel, so stark wie die Mittellinie
+    const int stroke = gl(1); // Strichstärke 1 Bezugspixel, so stark wie die Mittellinie
     const int height = midL - stroke;
     const float scale = m_waveAmp * height / 32768.0f;
     auto offset = [scale, height](int16_t value)
@@ -2153,7 +2141,7 @@ void Visualizer::drawWave(bool init)
 void Visualizer::drawGonioStaticElements(Gfx_Sprite *spr, const GonioConfig &cfg)
 {
     spr->setFont(m_smallFont);
-    const int stroke = gl(1); // Strichstärke des Originals: 1 Pixel
+    const int stroke = gl(1); // Strichstärke 1 Bezugspixel
     const uint16_t grid = farbe(Rolle::VisRaster), ground = farbe(Rolle::GemGrund);
 
     const int16_t crossPad = cfg.size * 19 / 126;
@@ -2362,8 +2350,7 @@ void Visualizer::drawGonio(bool init, float peakLeft, float peakRight)
 
     Gfx_Sprite *current_sprite = m_sprGonio;
 
-    // Der Untergrund enthält bereits Kreuz, Teilbalken und Beschriftungen. Er wird roh kopiert, weil beide Sprites
-    // gleich groß und gleich tief sind, pushSprite ginge durch die Farbumsetzung von LovyanGFX und wäre dafür unnötig teuer.
+    // Der Untergrund enthält bereits Kreuz, Teilbalken und Beschriftungen. Er wird roh kopiert, weil beide Sprites gleich groß und gleich tief sind, pushSprite ginge durch die Farbumsetzung von LovyanGFX und wäre dafür unnötig teuer.
     memcpy(current_sprite->getBuffer(), m_sprGonioBg->getBuffer(),
            static_cast<size_t>(cfg.size) * cfg.size * sizeof(uint16_t));
 
@@ -2549,7 +2536,7 @@ void Visualizer::drawGonioVU(bool init, float rmsLeft, float rmsRight)
     }
 
     const GonioConfig &cfg = m_gonio;
-    // Lage der drei Streifen hinter dem Goniometer über ihre Originalkanten 475, 483, 497 und 505
+    // Lage der drei Streifen hinter dem Goniometer über ihre Bezugskanten 475, 483, 497 und 505
     const int leftX = gx(475), middleX = gx(483), rightX = gx(497);
     const int barW = middleX - leftX, middleW = rightX - middleX;
 
@@ -2587,8 +2574,7 @@ void Visualizer::drawGonioVU(bool init, float rmsLeft, float rmsRight)
 
         const float dbRange = VU_DB_HIGH - VU_DB_LOW;
 
-        // Ein Wert, der auf der Skala nicht vorkommt: Stünde hier 0, fiele ausgerechnet die oberste Zeile durch,
-        // denn da die Skala bei Vollaussteuerung endet, ist das die 0-dB-Zeile.
+        // Ein Wert, der auf der Skala nicht vorkommt: Stünde hier 0, fiele ausgerechnet die oberste Zeile durch, denn da die Skala bei Vollaussteuerung endet, ist das die 0-dB-Zeile.
         int lastTick = static_cast<int>(VU_DB_HIGH) + 1;
         for (uint8_t y = 0; y < cfg.size; ++y)
         {
@@ -2770,8 +2756,7 @@ void Visualizer::drawGonioVU(bool init, float rmsLeft, float rmsRight)
         return static_cast<uint8_t>(lroundf(y));
     };
 
-    // Dieselben Schwellen wie beim breiten Balken der Digitalanzeige, denn beide zeigen denselben Effektivwert.
-    // Bei -5 und 0 dB wäre der rote Bereich nur eine einzige Bildzeile hoch, weil die Skala bei Vollaussteuerung endet.
+    // Dieselben Schwellen wie beim breiten Balken der Digitalanzeige, denn beide zeigen denselben Effektivwert. Bei -5 und 0 dB wäre der rote Bereich nur eine einzige Bildzeile hoch, weil die Skala bei Vollaussteuerung endet.
     const uint8_t yCutOrange = dBtoY(-12.0f); // ab hier Orange
     const uint8_t yCutRed = dBtoY(-3.0f);     // ab hier Rot
 
@@ -2813,7 +2798,7 @@ void Visualizer::drawGonioVU(bool init, float rmsLeft, float rmsRight)
         colorL = bswap16(colorL);
         colorR = bswap16(colorR);
 
-        // Die Balken sind im Original 8 Pixel breit, bei 1,25 zehn
+        // Die Balken sind bei Faktor 1 acht Pixel breit, bei 1,25 zehn
         uint16_t *lineL = &bufferL[drawY * barW];
         uint16_t *lineR = &bufferR[drawY * barW];
 
@@ -2887,7 +2872,7 @@ void Visualizer::drawGonioInfo(float gainFactor, float peakL, float peakR)
             m_lastSquareStateR1 = false;
             m_lastSquareStateR2 = false;
 
-            m_sprGonioInfo->setClipRect(infoX(baseXL), infoY(baseY), infoX(baseXL + 162) - infoX(baseXL), infoY(baseY + SQH) - infoY(baseY)); // alle vier Quadrate
+            m_sprGonioInfo->setClipRect(infoX(baseXL), infoY(baseY), infoX(baseXR + 2 * SQW + GAP) - infoX(baseXL), infoY(baseY + SQH) - infoY(baseY)); // alle vier Quadrate
             for (int square = 0; square < 4; ++square)
             {
                 int sx, sy, sw, sh;

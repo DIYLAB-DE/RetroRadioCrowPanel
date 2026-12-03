@@ -157,7 +157,7 @@ private:
 
     /** @brief Zeichnet die Uhr im Takt des Displays: Zifferblatt und Datum nur bei Änderung, die Zeiger je Displaybild nur im Rechteck um alte und neue Stellung. Dazu die Symbole. @return true, wenn etwas übertragen wurde. */
     bool updateSweep();
-    /** @brief Liest die Systemzeit und liefert die Zeigerstellung mit schleichendem Sekundenzeiger. Minuten- und Stundenzeiger rücken wie im Original je Sekunde bzw. Minute. */
+    /** @brief Liest die Systemzeit und liefert die Zeigerstellung mit schleichendem Sekundenzeiger. Minuten- und Stundenzeiger rücken je Sekunde bzw. Minute. */
     static Hands currentHands();
     /** @brief Setzt Zifferblatt, Zeiger und bei Bedarf das Datum im ganzen Uhrsprite zusammen und überträgt es. */
     void composeClock(const Hands &hands);

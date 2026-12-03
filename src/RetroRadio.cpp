@@ -18,14 +18,13 @@ extern const __FlashStringHelper *i18n_getRetroRadio(RetroRadioKey, LangIndex);
 #define STR(key) i18n_getRetroRadio(key, m_state.language)
 constexpr float PI_F = 3.1415927f;
 namespace NL = RadioLayout;
-static const uint8_t *const ScaleFont = ComfortaaBold18; ///< Schrift der Senderskala, das Original nutzt ComfortaaBold14
-static constexpr uint32_t FrameWaitMs = 40;              ///< Höchstwartezeit auf die Bildfertigmeldung des Displays, gut zwei Bilder bei 64 Bildern/s
+static const uint8_t *const ScaleFont = ComfortaaBold18; ///< Schrift der Senderskala
+static constexpr uint32_t FrameWaitMs = 40;              ///< Höchstwartezeit auf die Bildfertigmeldung des Displays, gut zwei Bilder bei rund 56 Bildern/s
 static constexpr float MaxStepSeconds = .04f;            ///< Längster Zeitschritt der Nadelfahrt, gut zwei Bilder: Nach einem Aussetzer fährt die Nadel weiter, statt den Weg aufzuholen
-static constexpr int EyeRowsPerStep = 7;                  ///< Spritezeilen je Zeichenschritt des Auges, 15 Schritte je Bild. Während der Nadelfahrt passen so mehrere Schritte in die Restzeit eines Displaybildes
+static constexpr int EyeRowsPerStep = 7;                 ///< Spritezeilen je Zeichenschritt des Auges, 13 Schritte je Bild. Während der Nadelfahrt passen so mehrere Schritte in die Restzeit eines Displaybildes
 static constexpr uint32_t FrameReserveUs = 6000;         ///< Reserve je Displaybild für die übrige Hauptschleife (Touch, Sensoren, Dienste, rund 4 ms) und den nächsten Nadelschritt
 static constexpr uint32_t StereoStableMs = 500;          ///< Mindestdauer eines gleichen Mono-/Stereo-Ergebnisses vor dem Wechsel des Symbols
 static constexpr uint32_t HomeHoldMs = 800;              ///< Haltezeit des Hauses, ab der statt des Hauptmenüs der Sleep-Timer öffnet
-// Selektive Originalzeichenpfade: RetroRadio ea4229a34fb39faaff23619092cf09cafb8c51cf. Skala, Infozeile und Auge nativ nach RadioLayout.
 
 void RetroRadio::drawScale()
 {
@@ -35,7 +34,7 @@ void RetroRadio::drawScale()
         return;
     }
 
-    // Die Skala trägt das Logo mit eingebranntem Grund Gem.Flaeche (Original) bzw. als graue Kopie auf der Fläche des Themas
+    // Die Skala trägt das Logo unverändert mit eingebranntem Grund Gem.Flaeche oder als graue Kopie auf der Fläche des Themas
     const uint16_t panel = farbe(Rolle::GemFlaeche), favorite = farbe(Rolle::RadFavorit), station = farbe(Rolle::RadSenderMarke), empty = farbe(Rolle::GemRahmen);
     m_sprRetroScale->clear(panel);
     m_sprRetroScale->loadFont(ScaleFont);
@@ -144,7 +143,7 @@ void RetroRadio::updateCodecIndicator(AudioManager::Codec codec)
 
 void RetroRadio::drawFooterText(bool init, const char *sender, const char *title, const char *bitrate, uint16_t senderColor, uint16_t titleColor, uint16_t bitrateColor, uint16_t separatorColor, const char *separator, int reservedPixels, uint16_t backgroundColor)
 {
-    // Schriftstufen von groß nach klein. Die Originalschriften sind ComfortaaBold18, 16 und 14
+    // Schriftstufen von groß nach klein
     static const uint8_t *fonts[] = {ComfortaaBold23, ComfortaaBold20, ComfortaaBold18};
     static const int fontCount = sizeof(fonts) / sizeof(fonts[0]);
     static const char *ellipsis = "...";
@@ -357,7 +356,7 @@ int32_t RetroRadio::calculateMagicEyeValue()
     constexpr int32_t VALUE_MAX = 100;                ///< Maximaler Ausschlag des magischen Auges
     constexpr int32_t WIFI_PERCENT_OPEN = 30;         ///< WLAN-Prozentwert bei -85 dBm, Auge vollständig offen
     constexpr int32_t WIFI_PERCENT_CLOSED = 90;       ///< WLAN-Prozentwert bei -55 dBm, Auge vollständig geschlossen
-    // Bereiche in Skalenpixeln. Mit dem 1,3-fachen Senderabstand gewachsen, damit der Übergang dieselbe Senderstrecke umfasst (Original 30 und 6)
+    // Bereiche in Skalenpixeln
     constexpr int32_t TRANSITION_RANGE_APPROACH = 39; ///< Übergangsbereich beim Ankommen, der Ausschlag wächst allmählich
     constexpr int32_t TRANSITION_RANGE_LEAVE = 8;     ///< Übergangsbereich beim Wegfahren, der Ausschlag fällt fast sofort
 
@@ -491,8 +490,8 @@ void RetroRadio::drawKnob(uint8_t vol)
     const uint16_t colorTextVal = farbe(Rolle::GemTextGedaempft);
 
     {
-        // Während des Drehens führt der Touchwinkel die Markerposition. Sonst folgt sie der Lautstärke, eine Lage zwischen zwei Stufen derselben Lautstärke bleibt nach dem Loslassen stehen.
-        if (m_pressed != 7 && static_cast<int>(m_totalDegrees / 36) != vol)
+        // Während des Drehens führt der Touchwinkel die Markerposition, nach einer Änderung ohne Finger führt sie m_knobGlide. Sonst folgt sie der Lautstärke, eine Lage zwischen zwei Stufen derselben Lautstärke bleibt nach dem Loslassen stehen.
+        if (m_pressed != 7 && !m_knobGlide.active() && static_cast<int>(m_totalDegrees / 36) != vol)
             m_totalDegrees = vol * 36.0f;
 
         // Das Label liegt in der Szene und wird bei jedem Neuzeichnen erneuert, damit ein Sprachwechsel greift
@@ -601,7 +600,6 @@ void RetroRadio::drawAnalogClock(UiCanvas *sprite, int &lastDrawnSecond, int32_t
     if (!sprite)
         return;
 
-    // Nativ 1,25-fach (Original 30, 6, 2, 1,5 und 4 Pixel)
     constexpr float RADIUS = 37.5f;
     constexpr float HOUR_HAND_RATIO = 0.5f;
     constexpr float MINUTE_HAND_RATIO = 0.7f;
@@ -610,11 +608,11 @@ void RetroRadio::drawAnalogClock(UiCanvas *sprite, int &lastDrawnSecond, int32_t
     constexpr float HAND_WIDTH = 2.5f;
     constexpr float SECOND_HAND_WIDTH = 1.875f;
     constexpr float CENTER_CIRCLE_RADIUS = 5.0f;
-    constexpr float MARK_WIDTH = 1.25f;     ///< Original 1
-    constexpr float TIMER_RADIUS = 42.5f;   ///< Original 34
-    constexpr float TIMER_THICKNESS = 4.375f; ///< Original 3,5
-    constexpr float SECOND_TIP_WIDTH = 0.875f; ///< Original 0,7
-    constexpr int LABEL_TOP = 6, LABEL_SIDE = 4; ///< Abstand der Ziffern vom Rand, Original 5 und 3
+    constexpr float MARK_WIDTH = 1.25f;
+    constexpr float TIMER_RADIUS = 42.5f;
+    constexpr float TIMER_THICKNESS = 4.375f;
+    constexpr float SECOND_TIP_WIDTH = 0.875f;
+    constexpr int LABEL_TOP = 6, LABEL_SIDE = 4; ///< Abstand der Ziffern vom Rand
     constexpr int MAX_TIMER_MINUTES = 60;
     constexpr int DEGREES_PER_HOUR = 30;
     constexpr int DEGREES_PER_MINUTE = 6;
@@ -736,22 +734,19 @@ void RetroRadio::drawAnalogClock(UiCanvas *sprite, int &lastDrawnSecond, int32_t
     present(*sprite, x, y);
 }
 
-void RetroRadio::drawDigitalClock(UiCanvas *sprite, int &lastDrawnSecond, int32_t x, int32_t y, int remainingMinutes, int remainingSeconds)
+void RetroRadio::drawDigitalClock(UiCanvas *sprite, int &lastDrawnSecond, int32_t x, int32_t y, int remainingMinutes, int remainingSeconds, int timerTotalSeconds)
 {
     if (!sprite)
         return;
 
     constexpr int MAX_TIMER_MINUTES = 60;
 
-    const uint16_t COLOR_BACKGROUND = farbe(Rolle::GemGrund);
     const uint16_t COLOR_TIMER = farbe(Rolle::UhrTimerBogen);
     const uint16_t COLOR_TRACK = farbe(Rolle::UhrDigitalSpur);
     const uint16_t COLOR_TEXT = farbe(Rolle::UhrDigitalZiffern);
 
     const int SPRITE_WIDTH = sprite->width();
     const int SPRITE_HEIGHT = sprite->height();
-    // 1,25-fach des Originals: Ring 26 vom rechten Rand, Radius cy-6, Stärke 4,5
-    const float cx = SPRITE_WIDTH - 33;
     const float cy = SPRITE_HEIGHT / 2.0f;
 
     // -1 bedeutet: kein Sleep-Timer aktiv
@@ -773,7 +768,7 @@ void RetroRadio::drawDigitalClock(UiCanvas *sprite, int &lastDrawnSecond, int32_
 
     lastDrawnSecond = localTime.tm_sec;
 
-    // Font7 in Textgröße 1 (das Original zeichnet Textgröße 0,75)
+    // Font7 in Textgröße 1
     sprite->setFont(&fonts::Font7);
     sprite->setTextSize(1.0f);
     sprite->setTextDatum(middle_left);
@@ -798,40 +793,35 @@ void RetroRadio::drawDigitalClock(UiCanvas *sprite, int &lastDrawnSecond, int32_
 
     if (remainingMinutes != -1)
     {
-        sprite->drawSmoothGauge(cx, cy,
-                                cy - 7.5f, 5.625f,
-                                0, 360,
-                                0, MAX_TIMER_MINUTES, remainingMinutes,
-                                COLOR_TIMER,
-                                COLOR_TRACK,
-                                true,
-                                COLOR_BACKGROUND);
+        // Font7 in halber Größe schreibt die Restzeit als MM:SS am Stück. Ihre Unterkante und die Oberkante des Balkens liegen bündig mit den Uhrziffern, über deren Segmenten Font7 eine Zeile frei lässt.
+        const int clockTop = static_cast<int>(cy) - sprite->fontHeight() / 2;
+        const int clockBottom = clockTop + sprite->fontHeight();
+        sprite->setTextSize(NL::Clock::TIMER_TEXT_SIZE);
+        const int timerWidth = sprite->textWidth("88:88");
+        const int timerX = SPRITE_WIDTH - timerWidth;
+        const int timerTop = clockBottom - sprite->fontHeight();
+        const int barTop = clockTop + 1;
 
-        // Schriftmaße einmal berechnen, DejaVu12 ändert sich zur Laufzeit nicht
-        static int timer_text_max_width = 0;
-        static int timer_font_height = 0;
-        sprite->setFont(&fonts::DejaVu12);
-        sprite->setTextSize(1.0f);
+        // Der Balken ist mit der gewählten Dauer voll und bleibt bis zum Ablauf mindestens einen Pixel breit
+        const int remainingTotal = remainingMinutes * 60 + remainingSeconds;
+        const int filled = timerTotalSeconds > 0 ? std::min(timerWidth, (timerWidth * remainingTotal + timerTotalSeconds - 1) / timerTotalSeconds) : 0;
+        sprite->fillRect(timerX, barTop, timerWidth, NL::Clock::TIMER_BAR_H, COLOR_TRACK);
+        sprite->fillRect(timerX, barTop, filled, NL::Clock::TIMER_BAR_H, COLOR_TIMER);
 
-        if (timer_text_max_width == 0)
-        {
-            timer_text_max_width = sprite->textWidth("88");
-            timer_font_height = sprite->fontHeight();
-        }
-
-        // Der Bereich wird vor dem Zeichnen gelöscht, weil die Zahlen ohne Hintergrundfarbe stehen
-        sprite->fillRect(SPRITE_WIDTH - timer_text_max_width, 0, timer_text_max_width, timer_font_height, COLOR_BACKGROUND);
-        char remainingMinutesBuffer[4];
-        stringutils::safeFormat(remainingMinutesBuffer, 4, "%02d", remainingMinutes);
-        sprite->setTextDatum(top_right);
-        sprite->setTextColor(farbe(Rolle::UhrTimerZahl));
-        sprite->drawString(remainingMinutesBuffer, SPRITE_WIDTH, 0);
-
-        sprite->fillRect(SPRITE_WIDTH - timer_text_max_width, SPRITE_HEIGHT - timer_font_height, timer_text_max_width, timer_font_height, COLOR_BACKGROUND);
-        char remainingSecondsBuffer[4];
-        stringutils::safeFormat(remainingSecondsBuffer, 4, "%02d", remainingSeconds);
+        // "88 88" in Uhr.DigitalSpur überdeckt die Ziffern der Vorsekunde, weil die Zahlen ohne Hintergrundfarbe stehen. Das Leerzeichen hält die Stelle des Doppelpunkts frei.
+        char remainingBuffer[8];
+        stringutils::safeFormat(remainingBuffer, sizeof(remainingBuffer), "%02d %02d", remainingMinutes, remainingSeconds);
         sprite->setTextDatum(bottom_right);
-        sprite->drawString(remainingSecondsBuffer, SPRITE_WIDTH, SPRITE_HEIGHT);
+        sprite->setTextColor(COLOR_TRACK);
+        sprite->drawString("88 88", SPRITE_WIDTH, clockBottom);
+        const uint16_t colorRemaining = farbe(Rolle::UhrTimerZahl);
+        sprite->setTextColor(colorRemaining);
+        sprite->drawString(remainingBuffer, SPRITE_WIDTH, clockBottom);
+
+        // Den Doppelpunkt zeichnet der Code selbst, weil Font7 seine beiden Punkte in halber Größe ungleich verkleinert
+        const int colonX = timerX + sprite->textWidth("88") + NL::Clock::TIMER_COLON_X;
+        sprite->fillRect(colonX, timerTop + NL::Clock::TIMER_COLON_Y0, NL::Clock::TIMER_COLON_SIZE, NL::Clock::TIMER_COLON_SIZE, colorRemaining);
+        sprite->fillRect(colonX, timerTop + NL::Clock::TIMER_COLON_Y1, NL::Clock::TIMER_COLON_SIZE, NL::Clock::TIMER_COLON_SIZE, colorRemaining);
     }
 
     present(*sprite, x, y);
@@ -853,7 +843,7 @@ bool RetroRadio::begin(lgfx::LGFX_Device &display, StationManager &stations, Vis
         !m_footer.prepare(NL::WIDTH, NL::Footer::HEIGHT) || !m_stereo.prepare(NL::Footer::STEREO_W, NL::Footer::STEREO_H) || !m_codec.prepare(NL::Footer::CODEC_W, NL::Footer::CODEC_H) || !m_knob.prepare(NL::Knob::SIZE, NL::Knob::SIZE) || !m_tracks.prepare(NL::Tracks::WIDTH, NL::Tracks::HEIGHT) ||
         !m_eye.prepare(NL::MagicEye::SIZE, NL::MagicEye::SIZE) || !m_analogClock.prepare(NL::Clock::ANALOG_SIZE, NL::Clock::ANALOG_SIZE) || !m_digitalClock.prepare(NL::Clock::DIGITAL_W, NL::Clock::DIGITAL_H))
         return false;
-    // Ziffern der Analoguhr in DejaVu12, das Original nutzt DejaVu9
+    // Ziffern der Analoguhr in DejaVu12
     m_analogClock.setFont(&fonts::DejaVu12);
     // Das Stummsymbol trägt den Grund des Drehknopfs eingebrannt
     m_muteIcon = IconShapes::draw(IconId::Mute, farbe(Rolle::GemStummSymbol), farbe(Rolle::GemGrund), NL::Knob::MUTE_ICON_SCALE);
@@ -876,7 +866,7 @@ bool RetroRadio::begin(lgfx::LGFX_Device &display, StationManager &stations, Vis
     if (!m_panelScale)
         LOG_ERROR("Panelkopie der Skala nicht verfügbar, die Nadel zeichnet über die Szene");
     const int positions[] = {NL::Buttons::X0, NL::Buttons::X1, NL::Buttons::X2, NL::Buttons::X3, NL::Buttons::X4};
-    // Tastensymbole vektoriell in 40 Pixel (Original 32). Ihre Farben stehen als Hexzahl im Etikett, initButton kopiert die Etiketten
+    // Tastensymbole vektoriell in 40 Pixeln. Ihre Farben stehen als Hexzahl im Etikett, initButton kopiert die Etiketten
     char star[24], back[24], forward[24], reset[24], home[24];
     snprintf(star, sizeof(star), "^STAR:40:%04X^", farbe(Rolle::RadStern));
     snprintf(back, sizeof(back), "^BCKW:40:%04X^", farbe(Rolle::GemAkzent));
@@ -958,6 +948,11 @@ void RetroRadio::setState(const State &state)
         invalidate();
     }
     m_metadataDirty = m_metadataDirty || strcmp(next.title, m_state.title) || strcmp(next.stationName, m_state.stationName) || next.bitRate != m_state.bitRate || next.codec != m_state.codec || next.streamState != m_state.streamState || next.requestFailed != m_state.requestFailed;
+    // Eine Lautstärke, die sich ohne Finger um wenige Stufen ändert, erreicht die Markierung gleitend statt im Sprung. Stumm und der erste Zustand stellen sie sofort.
+    if (next.muted != m_state.muted)
+        m_knobGlide.stop();
+    else
+        m_knobGlide.change(m_state.volume, next.volume, m_haveState && m_pressed != 7 && !next.muted);
     m_knobDirty = m_knobDirty || next.volume != m_state.volume || next.muted != m_state.muted;
     m_tracksDirty = m_tracksDirty || next.balance != m_state.balance || memcmp(next.tone, m_state.tone, sizeof(next.tone));
     m_state = next;
@@ -997,6 +992,7 @@ bool RetroRadio::show()
 
 void RetroRadio::invalidate()
 {
+    m_knobGlide.stop();
     m_dirty = m_scaleDirty = m_metadataDirty = m_toolbarDirty = m_knobDirty = m_tracksDirty = true;
     m_oldNeedle = -1;
     m_eyeLevel = -1;
@@ -1007,7 +1003,7 @@ void RetroRadio::invalidate()
 
 void RetroRadio::drawButtons()
 {
-    // AA-Ränder benötigen bei jedem Zustand denselben schwarzen Untergrund.
+    // Die geglätteten Ränder der Tasten brauchen bei jedem Zustand denselben Untergrund.
     m_scene.fillRect(NL::Buttons::X0, NL::Buttons::Y, NL::WIDTH - NL::Buttons::X0, NL::Buttons::H, farbe(Rolle::GemGrund));
     for (int i = 0; i < 5; ++i)
         m_buttons[i].drawButton(m_pressed == i);
@@ -1052,7 +1048,7 @@ void RetroRadio::drawScene()
 
 void RetroRadio::drawNeedle()
 {
-    // Lage in Teilschritten von 1/NEEDLE_SUBSTEPS px. Zwischen zwei Pixeln mischen die beiden Randspalten Rot und Skalenhintergrund nach dem Bruchteil, sodass der Schwerpunkt der Nadel in feinen Stufen wandert. Auf ganze Pixel gerundet sprangen die Schritte in den Rampen zwischen 1 und 3 px je Bild. Im Stand liegt die Nadel auf einem ganzen Pixel und ist der volle Balken des Originals.
+    // Lage in Teilschritten von 1/NEEDLE_SUBSTEPS px. Zwischen zwei Pixeln mischen die beiden Randspalten Rot und Skalenhintergrund nach dem Bruchteil, sodass der Schwerpunkt der Nadel in feinen Stufen wandert. Auf ganze Pixel gerundet sprängen die Schritte in den Rampen zwischen 1 und 3 px je Bild. Im Stand liegt die Nadel auf einem ganzen Pixel und ist ein voller Balken.
     const int sub = constrain(static_cast<int>(lroundf(m_needleX * NL::Scale::NEEDLE_SUBSTEPS)), 0, NL::Scale::NEEDLE_MAX_X * NL::Scale::NEEDLE_SUBSTEPS);
     if (m_oldNeedle >= 0 && sub == m_oldNeedleSub)
     {
@@ -1100,7 +1096,7 @@ void RetroRadio::drawNeedle()
     putSceneNeedle(x, frac);
     if (width <= NL::Scale::NEEDLE_STAGING_W && !m_bulk)
     {
-        // Aus dem schmalen Zwischenpuffer: Der Cacheabgleich der Quelle umfasst so den Streifen statt 450 voller Szenenzeilen (rund 1 ms je Schritt).
+        // Aus dem schmalen Zwischenpuffer: Der Cacheabgleich der Quelle umfasst so den Streifen statt 375 voller Szenenzeilen (rund 1 ms je Schritt).
         const auto *scene = static_cast<const uint16_t *>(m_scene.getBuffer());
         auto *strip = static_cast<uint16_t *>(m_strip.getBuffer());
         for (int y = 0; y < NL::Scale::HEIGHT; ++y)
@@ -1196,7 +1192,7 @@ void RetroRadio::drawClock()
     if (m_visualizer->mode() == VisMode::VIS_GONIO)
         drawAnalogClock(&m_analogClock, m_lastDrawnSecond, NL::Clock::ANALOG_X, NL::Clock::ANALOG_Y, minutes, seconds);
     else
-        drawDigitalClock(&m_digitalClock, m_lastDrawnSecond, NL::Clock::DIGITAL_X, NL::Clock::DIGITAL_Y, minutes, seconds);
+        drawDigitalClock(&m_digitalClock, m_lastDrawnSecond, NL::Clock::DIGITAL_X, NL::Clock::DIGITAL_Y, minutes, seconds, static_cast<int>(m_sleep.totalSeconds()));
 }
 
 RetroRadio::Input RetroRadio::command(Action action, int station)
@@ -1311,9 +1307,7 @@ void RetroRadio::update(uint32_t now, AudioManager &audio)
         m_startOnShow = false;
         m_pending = selectStation(m_target, now);
     }
-    // Abgerissenen oder abgewiesenen Stream ohne Zutun wieder aufnehmen (audio-lite tat das im Original selbst): über
-    // denselben Weg wie eine Senderwahl (stumm, Codec herunterfahren, Start, Freigabe nach frischem PCM). Abstand 2, 4, 8,
-    // 16 und dann 30 s, ein laufender Stream mit Bitrate setzt ihn zurück.
+    // Abgerissenen oder abgewiesenen Stream ohne Zutun wieder aufnehmen: über denselben Weg wie eine Senderwahl (stumm, Verstärker aus, Start, Freigabe nach frischem PCM). Abstand 2, 4, 8, 16 und dann 30 s, ein laufender Stream mit Bitrate setzt ihn zurück.
     if (m_state.streamState == AudioManager::State::Streaming && m_state.bitRate)
         m_retryDelay = 0;
     const bool failed = m_haveState && m_target >= 0 && !m_tuning && !m_allowStart && m_pending.action == Action::None && (m_state.streamState == AudioManager::State::Error || (m_state.acknowledgedRequestId == m_requestId && m_state.requestFailed));
@@ -1352,6 +1346,10 @@ void RetroRadio::update(uint32_t now, AudioManager &audio)
         m_scaleDirty = false;
     }
     drawNeedle();
+    if (m_pressed == 7)
+        m_knobGlide.stop();
+    else if (m_knobGlide.advance(m_totalDegrees, m_state.muted ? 0 : m_state.volume, now))
+        m_knobDirty = true;
     if (m_knobDirty || m_tracksDirty)
         drawControls();
     if (m_toolbarDirty)
@@ -1365,8 +1363,7 @@ void RetroRadio::update(uint32_t now, AudioManager &audio)
         const char *title = m_state.title;
         if (m_state.requestFailed || m_state.streamState == AudioManager::State::Error)
             title = text(RetroRadioKey::RADIO_ERROR);
-        // Nur bei geändertem Text zeichnen und erst das fertige Bild übertragen. Sonst ginge bei jeder Zustandsänderung,
-        // etwa während der Zeigerfahrt, zuerst die leere Zeile und dann der Text ans Display, und die Zeile blinkte.
+        // Nur bei geändertem Text zeichnen und erst das fertige Bild übertragen. Sonst ginge bei jeder Zustandsänderung, etwa während der Zeigerfahrt, zuerst die leere Zeile und dann der Text ans Display, und die Zeile blinkte.
         if (!m_footerShown || strcmp(m_footerStation, m_state.stationName) || strcmp(m_footerTitle, title) || strcmp(m_footerRate, rate))
         {
             stringutils::safeCopy(m_footerStation, m_state.stationName);
@@ -1739,8 +1736,7 @@ void RetroRadio::advanceNeedle(uint32_t now)
     const float dt = m_lastMotion ? std::min(MaxStepSeconds, (now - m_lastMotion) * .001f) : 0;
     m_lastMotion = now;
     m_motion.maxDtMs = std::max(m_motion.maxDtMs, static_cast<uint32_t>(dt * 1000 + .5f));
-    // Fahrt mit begrenzter Höchstgeschwindigkeit, weich angefahren und so gebremst, dass die Nadel genau am Ziel
-    // steht. Position und Geschwindigkeit bleiben bei einem neuen Ziel stetig.
+    // Fahrt mit begrenzter Höchstgeschwindigkeit, weich angefahren und so gebremst, dass die Nadel genau am Ziel steht. Position und Geschwindigkeit bleiben bei einem neuen Ziel stetig.
     const int steps = std::max(1, static_cast<int>(ceilf(dt / .004f)));
     const float step = dt / steps;
     bool reached = false;

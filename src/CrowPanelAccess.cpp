@@ -7,7 +7,6 @@
 #include "images/logo_450.h"
 #include "images/made_in_germany.h"
 
-// Selektiv aus DIYLAB-DE/RetroRadio, ea4229a34fb39faaff23619092cf09cafb8c51cf, LockScreen.h/.cpp und MainScreen.cpp. GPL-3.0, siehe referenz/RetroRadio-LICENSE. Gerätezugriff, AppState und zentrale PIN-Prüfung sind durch die unten dokumentierten Schnittstellen ersetzt. Die nativen Maße stehen mit Originalwert in MainScreenLayout.h.
 namespace
 {
     using namespace MainScreenLayout::Lock;
@@ -131,7 +130,7 @@ void CrowPanelAccess::deactivate()
 void CrowPanelAccess::drawScreen()
 {
     m_display->waitDMA();
-    // Nur die Flächen um Logo und Schriftzug mit Gem.Grund füllen: kein Zwischenbild beim Neuaufbau, ein sichtbares Tastenfeld verschwindet. Beide Bilder bringen ihren Grund selbst mit, als Original schwarz, als graue Kopie in Gem.Grund.
+    // Nur die Flächen um Logo und Schriftzug mit Gem.Grund füllen: kein Zwischenbild beim Neuaufbau, ein sichtbares Tastenfeld verschwindet. Beide Bilder bringen ihren Grund selbst mit, unverändert schwarz, als graue Kopie in Gem.Grund.
     auto &display = *m_display;
     const uint16_t ground = farbe(Rolle::GemGrund);
     const int logoBottom = LOGO_Y + LOGO_H, madeInBottom = MADEIN_Y + MADEIN_H;
@@ -174,7 +173,7 @@ void CrowPanelAccess::renderKeypad(int8_t pressedKey, bool pulseFrames, uint16_t
                                                                                                           : digitText;
 
         m_keypad.fillRoundRect(x, y, KEY_W, KEY_H, KEY_RADIUS, fillColor);
-        // Rahmen und Pulsrahmen sind wie im Original eingerückte Rundrechtecke. Der Radius sinkt je Pixel um 1 (konzentrisch), weil gleiche Radien ab 2 Pixeln Lücken in den Ecken lassen.
+        // Rahmen und Pulsrahmen sind eingerückte Rundrechtecke. Der Radius sinkt je Pixel um 1 (konzentrisch), weil gleiche Radien ab 2 Pixeln Lücken in den Ecken lassen.
         for (int frame = 0; frame < KEY_BORDER; ++frame)
             m_keypad.drawRoundRect(x + frame, y + frame, KEY_W - frame * 2, KEY_H - frame * 2, KEY_RADIUS - frame, borderColor);
         m_keypad.setTextColor(textColor, fillColor);

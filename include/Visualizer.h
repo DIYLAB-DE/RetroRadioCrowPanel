@@ -89,7 +89,7 @@ enum class GonioStyle
 /**
  * @brief Farbfassung des analogen VU-Meters
  *
- * Beide Fassungen zeigen dasselbe Blatt in derselben Geometrie. Nur die Farben unterscheiden sich, einschließlich des Zeigers. Umgeschaltet wird mit langem Druck auf die Anzeige, wie bei den anderen Visualisierungen auch.
+ * Beide Fassungen zeigen dasselbe Blatt in derselben Geometrie. Nur die Farben unterscheiden sich, einschließlich des Zeigers. Umgeschaltet wird mit langem Druck auf die Anzeige.
  */
 enum class AnalogVUStyle : uint8_t
 {
@@ -130,15 +130,15 @@ struct GonioConfig
 };
 
 /**
- * @brief Abbildung der Originalgeometrie (800x480) auf die Zeichenfläche einer Visualizer-Instanz
+ * @brief Abbildung der Bezugsgeometrie (800x480) auf die Zeichenfläche einer Visualizer-Instanz
  *
- * Alle Instrumente rechnen weiter in Originalkoordinaten. Punkte werden um den Ursprung (341,354) des Originalbereichs mit scale gestreckt und auf origin verschoben. Rechtecke über ihre beiden Endpunkte, damit sich Rundungen nicht aufsummieren. scale 1 mit origin (341,354) ist die Identität. Neu gezeichnet wird in der Zielgröße, es wird kein Bild skaliert.
+ * Alle Instrumente rechnen in Bezugskoordinaten. Punkte werden um den Ursprung (341,354) des Bezugsbereichs mit scale gestreckt und auf origin verschoben. Rechtecke über ihre beiden Endpunkte, damit sich Rundungen nicht aufsummieren. scale 1 mit origin (341,354) ist die Identität. Neu gezeichnet wird in der Zielgröße, es wird kein Bild skaliert.
  */
 struct VisualizerGeometry
 {
     float scale = 1.0f; ///< 1,0 für die 800x480-Fläche, 1,25 für die native CrowPanel-Radioansicht
-    int originX = 341;  ///< Lage des Originalpunkts x=341 auf der Zeichenfläche
-    int originY = 354;  ///< Lage des Originalpunkts y=354 auf der Zeichenfläche
+    int originX = 341;  ///< Lage des Bezugspunkts x=341 auf der Zeichenfläche
+    int originY = 354;  ///< Lage des Bezugspunkts y=354 auf der Zeichenfläche
 };
 
 /**
@@ -190,7 +190,7 @@ public:
     /**
      * @brief Initialisiert den Visualizer
      * @param tft Vorbereiteter logischer Zeichenpuffer, geliehen und bis cleanup gültig
-     * @param geometry Abbildung der Originalgeometrie. Unterstützt werden Faktor 1,0 und 1,25, für die Skalenblätter und Schriften vorliegen
+     * @param geometry Abbildung der Bezugsgeometrie. Unterstützt werden Faktor 1,0 und 1,25, für die Skalenblätter und Schriften vorliegen
      * @return true wenn erfolgreich initialisiert, false bei Fehler oder zu kleinem Zeichenpuffer
      */
     bool init(Gfx &tft, const VisualizerGeometry &geometry = VisualizerGeometry{});
@@ -311,13 +311,13 @@ public:
         toggleVisSubMode();
     }
 
-    /** @brief Bildet eine Original-x-Koordinate (800x480) auf die Zeichenfläche dieser Instanz ab. */
+    /** @brief Bildet eine Bezugs-x-Koordinate (800x480) auf die Zeichenfläche dieser Instanz ab. */
     int mapX(int x) const
     {
         return gx(x);
     }
 
-    /** @brief Bildet eine Original-y-Koordinate (800x480) auf die Zeichenfläche dieser Instanz ab. */
+    /** @brief Bildet eine Bezugs-y-Koordinate (800x480) auf die Zeichenfläche dieser Instanz ab. */
     int mapY(int y) const
     {
         return gy(y);
@@ -337,9 +337,9 @@ public:
     void applyPreferences(const RadioPreferences &value);
 
 private:
-    // Originalmaße der 800x480-Fläche, die Zeichenfläche einer Instanz folgt daraus über m_geometry.
+    // Maße der Bezugsfläche 800x480, die Zeichenfläche einer Instanz folgt daraus über m_geometry.
     static constexpr GonioConfig CONFIG_RETRORADIO = {341, 354, 126, 63, 90, 116, 116, 63, 55};
-    // Obergrenze des Hauptbereichs aller Geometrien, bestimmt die festen Puffer von Wasserfall und Nordlicht. Bemessen für Faktor 1,5, reicht für 1,25.
+    // Obergrenze des Hauptbereichs, bestimmt die festen Puffer von Wasserfall und Nordlicht. Nativ sind es 556x89 Pixel.
     static constexpr int MaxWidth = 668, MaxHeight = 107;
     LangIndex m_language = LangIndex::DE;
 
@@ -353,38 +353,38 @@ private:
     static constexpr float VU_TAN_MAX = 0.831169f;  ///< Steigung des äußersten Strahls des Skalenblatts
     static constexpr float VU_MAX_ANGLE = 39.7323f; ///< Halber Schwenk des Zeigers in Grad, folgt aus VU_TAN_MAX
 
-    // Bereich für Visualisierungen in Originalkoordinaten
+    // Bereich für Visualisierungen in Bezugskoordinaten
     static constexpr int VIS_AREA_X = 355; ///< X-Koordinate des Visualisierungsbereichs
     static constexpr int VIS_AREA_Y = 354; ///< Y-Koordinate des Visualisierungsbereichs
     static constexpr int VIS_AREA_W = 445; ///< Breite des Visualisierungsbereichs
     static constexpr int VIS_AREA_H = 71;  ///< Höhe des Visualisierungsbereichs
 
-    VisualizerGeometry m_geometry; ///< Abbildung der Originalgeometrie auf diese Zeichenfläche
+    VisualizerGeometry m_geometry; ///< Abbildung der Bezugsgeometrie auf diese Zeichenfläche
     int m_areaX = VIS_AREA_X, m_areaY = VIS_AREA_Y, m_areaW = VIS_AREA_W, m_areaH = VIS_AREA_H; ///< Hauptbereich auf der Zeichenfläche
     int m_labelH = 12; ///< Höhe der Frequenzzeile auf der Zeichenfläche
     GonioConfig m_gonio = CONFIG_RETRORADIO; ///< Goniometer auf der Zeichenfläche
     uint32_t m_waterfallFrameMs = 50; ///< Zeilentakt des Wasserfalls. Nativ kürzer, damit derselbe Zeitraum sichtbar bleibt
     const lgfx::IFont *m_smallFont = nullptr; ///< Kleine Beschriftung: DejaVu9, nativ DejaVu12
 
-    /** @brief Bildet eine Original-x-Koordinate auf die Zeichenfläche ab. */
+    /** @brief Bildet eine Bezugs-x-Koordinate auf die Zeichenfläche ab. */
     int gx(int x) const
     {
         return m_geometry.originX + static_cast<int>(lroundf((x - 341) * m_geometry.scale));
     }
 
-    /** @brief Bildet eine Original-y-Koordinate auf die Zeichenfläche ab. */
+    /** @brief Bildet eine Bezugs-y-Koordinate auf die Zeichenfläche ab. */
     int gy(int y) const
     {
         return m_geometry.originY + static_cast<int>(lroundf((y - 354) * m_geometry.scale));
     }
 
-    /** @brief Rechnet eine Originallänge um, gerundet. Für Strichstärken, Schriftabstände und Innenmaße ohne eigene Lage. */
+    /** @brief Rechnet eine Bezugslänge um, gerundet. Für Strichstärken, Schriftabstände und Innenmaße ohne eigene Lage. */
     int gl(int length) const
     {
         return static_cast<int>(lroundf(length * m_geometry.scale));
     }
 
-    /** @brief Rechnet einen Originalwert in Pixeln ungerundet um, etwa Radien oder Geschwindigkeiten in Pixeln je Sekunde. */
+    /** @brief Rechnet einen Bezugswert in Pixeln ungerundet um, etwa Radien oder Geschwindigkeiten in Pixeln je Sekunde. */
     float gf(float value) const
     {
         return value * m_geometry.scale;
@@ -396,8 +396,8 @@ private:
         return m_geometry.scale != 1.0f;
     }
 
-    static constexpr int SPECTRUM_LABEL_H = 12; ///< Höhe der Frequenzzeile über Balken oder Wasserfall, Original
-    static constexpr uint32_t WATERFALL_FRAME_MS = 50; ///< Eine Wasserfallzeile je 50 ms, Original
+    static constexpr int SPECTRUM_LABEL_H = 12; ///< Höhe der Frequenzzeile über Balken oder Wasserfall
+    static constexpr uint32_t WATERFALL_FRAME_MS = 50; ///< Eine Wasserfallzeile je 50 ms
     static constexpr uint32_t BAR_FRAME_MS = 33; ///< Mindestabstand der Bilder von digitalen Balken, klassischem und mittigem Spektrum und Wellenform, höchstens rund 30 Bilder/s
 
     static constexpr int AURORA_LAYERS = 3; ///< Anzahl der überlagerten Nordlicht-Schleier
@@ -407,7 +407,7 @@ private:
     static constexpr int CENTERED_BAR_GAP = 4; ///< Abstand zwischen den mittigen Spektrumbalken
     static constexpr int CENTERED_BAND_COUNT = 36; ///< Anzahl der mittig wachsenden Spektrumbalken
     static constexpr int FFT_N = 1024;       ///< FFT-Größe (Anzahl Samples)
-    static constexpr int BIN_GAP = 2;        ///< Lücke zwischen den Balken des klassischen Spektrums, Original. Die Balkenbreite folgt aus der Verteilung über die ganze Fläche (Original 5 px, nativ 7 und 8 px)
+    static constexpr int BIN_GAP = 2;        ///< Lücke zwischen den Balken des klassischen Spektrums. Die Balkenbreite folgt aus der Verteilung über die ganze Fläche (nativ 5 und 6 px)
     static constexpr int MAX_SAMPLES = 2048; ///< Maximale Anzahl von Audio-Samples
 
     lgfx::PointerWrapper m_fontData;
@@ -463,17 +463,16 @@ private:
     ChannelData m_ppmChannels[2] = {{VU_DB_LOW, 0, 0, 0}, {VU_DB_LOW, 0, 0, 0}}; ///< PPM-Kanaldaten
     unsigned long m_lastUpdate_digital = 0;                              ///< Zeitstempel des letzten digitalen Updates
 
-    // Sample-Daten in zwei Wechselpuffern, Nutzung im UI-Task serialisiert
-    // Writer schreibt in Puffer [m_writeBufferIdx], dann atomarer Swap. Reader liest immer aus Puffer [m_writeBufferIdx ^ 1].
-    static constexpr uint8_t SAMPLE_BUFFER_COUNT = 2; ///< Anzahl der Double-Buffer
+    // Sample-Daten in zwei Wechselpuffern, Nutzung im UI-Task serialisiert. Geschrieben wird in Puffer [m_writeBufferIdx], danach wechselt der Index atomar. Gelesen wird immer aus Puffer [m_writeBufferIdx ^ 1].
+    static constexpr uint8_t SAMPLE_BUFFER_COUNT = 2; ///< Anzahl der Wechselpuffer
 
-    PsramUniquePtr<int16_t> m_samplesL[SAMPLE_BUFFER_COUNT]; ///< Double-Buffer für linke Samples [0] und [1]
-    PsramUniquePtr<int16_t> m_samplesR[SAMPLE_BUFFER_COUNT]; ///< Double-Buffer für rechte Samples [0] und [1]
-    uint16_t m_sampleCount[SAMPLE_BUFFER_COUNT] = {0, 0};    ///< Sample-Count pro Puffer (für jeden Puffer separat)
-    uint32_t m_sampleRate[SAMPLE_BUFFER_COUNT] = {0, 0};    ///< Abtastrate in Hz, gemeinsam mit dem jeweiligen Sample-Puffer veröffentlicht
+    PsramUniquePtr<int16_t> m_samplesL[SAMPLE_BUFFER_COUNT]; ///< Wechselpuffer für linke Samples [0] und [1]
+    PsramUniquePtr<int16_t> m_samplesR[SAMPLE_BUFFER_COUNT]; ///< Wechselpuffer für rechte Samples [0] und [1]
+    uint16_t m_sampleCount[SAMPLE_BUFFER_COUNT] = {0, 0};    ///< Anzahl der Samples je Puffer
+    uint32_t m_sampleRate[SAMPLE_BUFFER_COUNT] = {0, 0};     ///< Abtastrate in Hz, gemeinsam mit dem jeweiligen Sample-Puffer veröffentlicht
 
-    std::atomic<uint8_t> m_writeBufferIdx{0};  ///< Aktueller Schreib-Puffer-Index (0 oder 1). Nach dem Schreiben wird geswappt.
-    std::atomic<bool> m_readerActive{false};   ///< Lesemarkierung. setSampleData überspringt den Swap, wenn es die gesetzte Markierung sieht
+    std::atomic<uint8_t> m_writeBufferIdx{0};  ///< Aktueller Schreib-Puffer-Index (0 oder 1). Wechselt nach dem Schreiben.
+    std::atomic<bool> m_readerActive{false};   ///< Lesemarkierung. setSampleData überspringt den Wechsel, wenn es die gesetzte Markierung sieht
 
     // Zählt veröffentlichte Samplepuffer. Das Goniometer zeichnet seine Figur nur bei einer neuen Marke oder einer erzwungenen Initialisierung.
     std::atomic<uint32_t> m_sampleSeq{0};      ///< Fortlaufende Marke der Abtastwertübergaben
@@ -488,14 +487,14 @@ private:
     std::array<float, FFT_N> m_fft_window_lut{};            ///< Look-Up-Table für Hann-Fenster
     std::array<int, 64> m_band_bin_indices_lut{};           ///< Look-Up-Table für Band-Bin-Indizes
     std::array<float, CENTERED_BAND_COUNT + 1> m_centeredBandEdges{}; ///< Bandgrenzen innerhalb der FFT-Bins für anteilige Leistungszuordnung
-    bool m_fftWindowInitialized = false;                   ///< Hann-Fenster wurde berechnet
-    uint32_t m_spectrumSampleRate = 0;                     ///< Abtastrate der aktuellen Bandzuordnung in Hz
+    bool m_fftWindowInitialized = false;                    ///< Hann-Fenster wurde berechnet
+    uint32_t m_spectrumSampleRate = 0;                      ///< Abtastrate der aktuellen Bandzuordnung in Hz
     uint32_t m_lastSpectrumUpdate = 0;                      ///< Zeitstempel des letzten Spektrum-Updates
     std::array<float, 64> m_spectrumTargets{};              ///< Normierte Zielhöhen der zuletzt analysierten Frequenzbänder
     std::array<uint16_t, CENTERED_BAND_COUNT> m_centeredSpectrumColors{}; ///< Vorberechnete Regenbogenfarben
     uint32_t m_spectrumAnalyzedSeq = 0;                     ///< Zuletzt analysierte Sample-Marke
-    bool m_spectrumHadSamples = false;                     ///< Die letzte Analyse enthielt freigegebene Audiodaten
-    bool m_centeredSpectrumDirty = true;                   ///< Erzwingt das Neuzeichnen aller Balken beider Spektren nach Initialisierung, Raten- oder Stilwechsel
+    bool m_spectrumHadSamples = false;                      ///< Die letzte Analyse enthielt freigegebene Audiodaten
+    bool m_centeredSpectrumDirty = true;                    ///< Erzwingt das Neuzeichnen aller Balken beider Spektren nach Initialisierung, Raten- oder Stilwechsel
 
     /**
      * @brief Wiederverwendete Frequenzzuordnung, Farbskala und aktuelle Zeile des Wasserfalls
@@ -537,10 +536,10 @@ private:
     std::unique_ptr<AuroraData, PsramDeleter> m_aurora; ///< Einmalig angelegte Nordlicht-Daten im PSRAM
 
     // Wellenform-Anzeige
-    static constexpr uint32_t WAVE_COLUMN_MS = 12;            ///< Zeit je Spalte, Original. Ein Durchlauf über die Fläche dauert rund 5,3 s
-    static constexpr uint32_t WAVE_MAX_SPAN_MS = 96;          ///< Höchstens so viel neue Spur nach einer Zeichenpause, Original 8 Spalten zu 12 ms
-    static constexpr int WAVE_MAX_COLUMNS = 16;               ///< Obergrenze der Spalten je Bild, nativ sind es höchstens 12
-    static constexpr int WAVE_CURSOR_GAP = 2;                 ///< Freie Spalten vor der Schreibposition, Original
+    static constexpr uint32_t WAVE_COLUMN_MS = 12;            ///< Zeit je Spalte. Ein Durchlauf über die Fläche dauert rund 5,3 s
+    static constexpr uint32_t WAVE_MAX_SPAN_MS = 96;          ///< Höchstens so viel neue Spur nach einer Zeichenpause, 8 Spalten zu 12 ms
+    static constexpr int WAVE_MAX_COLUMNS = 16;               ///< Obergrenze der Spalten je Bild, nativ sind es höchstens 10
+    static constexpr int WAVE_CURSOR_GAP = 2;                 ///< Freie Spalten vor der Schreibposition
     static constexpr uint8_t WAVE_PEAK_HISTORY_SIZE = 90;     ///< Anzahl der Pegelspitzen für die Auto-Verstärkung
     uint32_t m_waveColumnMs = WAVE_COLUMN_MS;                 ///< Spaltentakt. Nativ kürzer, damit ein Durchlauf gleich lang dauert
     uint32_t m_lastWaveUpdateMs = 0;                          ///< Zeitpunkt des letzten gezeichneten Blocks oder Leerbilds
@@ -555,7 +554,7 @@ private:
     // Goniometer-Anzeige
     float m_gonioAmp = 1.0f;                                    ///< Auto-Gain Verstärkungsfaktor
     float m_gonioCorrPrev = 0.0f;                               ///< Vorheriger Korrelationswert (für Ballistik)
-    static constexpr uint8_t GONIO_PEAK_HISTORY_SIZE = 90;      ///< Größe des Peak-History-Buffers (~3 Sekunden bei 30fps)
+    static constexpr uint8_t GONIO_PEAK_HISTORY_SIZE = 90;      ///< Plätze des Ringpuffers der Spitzenwerte (rund 3 s bei 30 Bildern/s)
     float m_gonioPeakHistory[GONIO_PEAK_HISTORY_SIZE] = {0.0f}; ///< Ringpuffer für Peak-Werte
     uint8_t m_gonioPeakHistoryIdx = 0;                          ///< Aktueller Index im Ringpuffer
     float m_gonioSlidingMax = 0.0f;                             ///< Gleitendes Maximum über Peak-History
@@ -605,23 +604,22 @@ private:
     static constexpr float GONIO_INFO_THR1_LINEAR = 0.70794578f; ///< Schwelle 1, entsprechend -3 dBFS
     static constexpr float GONIO_INFO_THR2_LINEAR = 0.94406088f; ///< Schwelle 2, entsprechend -0,5 dBFS
 
-    // Layout
-    // Originalmaße im Info-Sprite, drawGonioInfo bildet sie über die Geometrie ab.
+    // Bezugsmaße im Info-Sprite, drawGonioInfo bildet sie über die Geometrie ab.
     static constexpr int SQW = 30;    ///< Breite eines Peak-Quadrats in Pixeln
     static constexpr int SQH = 15;    ///< Höhe eines Peak-Quadrats in Pixeln
     static constexpr int GAP = 10;    ///< Abstand zwischen den Quadraten in Pixeln
     static constexpr int baseY = 50;  ///< Y-Startposition der Quadrate (relativ zum Sprite)
     static constexpr int baseXL = 11; ///< X-Startposition der linken Quadratgruppe (relativ zum Sprite)
     static constexpr int baseXR = 121; ///< X-Startposition der rechten Quadratgruppe (relativ zum Sprite)
-    static constexpr int GONIO_INFO_X = 513, GONIO_INFO_W = 200; ///< Lage und Breite des Info-Sprites in Originalkoordinaten
+    static constexpr int GONIO_INFO_X = 513, GONIO_INFO_W = 200; ///< Lage und Breite des Info-Sprites in Bezugskoordinaten
 
-    /** @brief Bildet eine waagerechte Originallage im Info-Sprite auf das Sprite ab. */
+    /** @brief Bildet eine waagerechte Bezugslage im Info-Sprite auf das Sprite ab. */
     int infoX(int x) const
     {
         return gx(GONIO_INFO_X + x) - gx(GONIO_INFO_X);
     }
 
-    /** @brief Bildet eine senkrechte Originallage im Info-Sprite auf das Sprite ab. */
+    /** @brief Bildet eine senkrechte Bezugslage im Info-Sprite auf das Sprite ab. */
     int infoY(int y) const
     {
         return gy(VIS_AREA_Y + y) - gy(VIS_AREA_Y);
@@ -837,9 +835,9 @@ private:
      */
     void gonioSquareRect(int index, int &x, int &y, int &w, int &h) const;
 
-    /** @brief Waagerechte Linie in Originalstärke 1 px, nativ gl(1) Zeilen stark. Bei Faktor 1 unverändert drawFastHLine. */
+    /** @brief Waagerechte Linie mit 1 px Bezugsstärke, nativ gl(1) Zeilen stark. Bei Faktor 1 unverändert drawFastHLine. */
     void lineH(Gfx_Sprite *spr, int x, int y, int w, uint16_t color) const;
-    /** @brief Senkrechte Linie in Originalstärke 1 px, nativ gl(1) Spalten stark. Bei Faktor 1 unverändert drawFastVLine. */
+    /** @brief Senkrechte Linie mit 1 px Bezugsstärke, nativ gl(1) Spalten stark. Bei Faktor 1 unverändert drawFastVLine. */
     void lineV(Gfx_Sprite *spr, int x, int y, int h, uint16_t color) const;
 
     /**

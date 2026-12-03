@@ -7,14 +7,14 @@
 
 // Größenkonstanten für Station-Strings
 
-static constexpr size_t STATION_SHORTNAME_SIZE = 24;   ///< z.B. "Bayern 3", "SWR Aktuell"
+static constexpr size_t STATION_SHORTNAME_SIZE = 24;   ///< Kurzname, etwa "Bayern 3" oder "SWR Aktuell"
 static constexpr size_t STATION_NAME_SIZE = 64;   ///< Vollständiger Sendername
 static constexpr size_t STATION_URL_SIZE = 256;  ///< Streaming-URLs
 
 /**
- * @brief Struktur zur Repräsentation einer Radiostation (Laufzeit, im RAM)
+ * @brief Radiostation im RAM
  *
- * Diese Struktur verwendet feste Char-Arrays statt Heap-Allokation. Vorteile:
+ * Feste Char-Arrays statt Heap-Allokation:
  * - Keine Heap-Fragmentierung
  * - Deterministischer Speicherverbrauch (~350 Bytes pro Station)
  * - Trivial kopierbar (POD-ähnlich)
@@ -28,7 +28,7 @@ struct Station
     char shortName[STATION_SHORTNAME_SIZE]; ///< Kurzer Name der Station
     char name[STATION_NAME_SIZE];           ///< Vollständiger Name der Station
     char url[STATION_URL_SIZE];             ///< Stream-URL der Station
-    bool preset;                            ///< Flag ob Station als Preset gespeichert ist
+    bool preset;                            ///< Station ist als Favorit gespeichert
 
     /**
      * @brief Konstruktor - initialisiert alle Felder mit Nullen/Leerstrings
@@ -107,7 +107,7 @@ static_assert(sizeof(StationsSlotHeader) + MAX_STATIONS * sizeof(StationRecord) 
  *
  * Verwaltet ein Array von Station-Objekten und bietet Funktionen zum Laden, Speichern und Manipulieren der Stationsliste.
  *
- * Speicherung: Dedizierte Flash-Partition ("stations") statt LittleFS, darin zwei abwechselnd beschriebene Ablageplätze, damit ein Abbruch beim Speichern die vorherige Liste nicht zerstört. Fallback: PROGMEM-Defaults aus StationsDefault.h, wenn kein Platz gültig ist.
+ * Speicherung: Eigene Flash-Partition ("stations"), darin zwei abwechselnd beschriebene Ablageplätze, damit ein Abbruch beim Speichern die vorherige Liste nicht zerstört. Fallback: PROGMEM-Defaults aus StationsDefault.h, wenn kein Platz gültig ist.
  *
  * Speicherverbrauch RAM: ~70 × 350 Bytes ≈ 24 KB (statisch, kein Heap)
  */
@@ -176,7 +176,7 @@ public:
     /**
      * @brief Führt eine Funktion mit Lock auf dem Stations-Array aus
      * @tparam Func Callback-Typ: void(const Station*, int count)
-     * @param callback Funktion die mit dem Array aufgerufen wird
+     * @param callback Funktion, die mit dem Array aufgerufen wird
      * @note Das Array ist während des Callbacks vollständig geschützt. Ideal für Webinterface, Serialisierung, UI-Listen etc.
      *
      * Beispiel:

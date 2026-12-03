@@ -13,8 +13,7 @@ struct Station;
 /**
  * @brief Favoriteneintrag mit Stationsreferenz
  *
- * @note Speichert nur den Zeiger auf den Stationsnamen, keine Kopie.
- *       Die Quelldaten müssen für die Dialogdauer gültig bleiben.
+ * @note Speichert nur den Zeiger auf den Stationsnamen, keine Kopie. Die Quelldaten müssen für die Dialogdauer gültig bleiben.
  */
 struct PresetEntry
 {
@@ -70,10 +69,8 @@ public:
      * @param stations Array mit count Stationen, bei count > 0 nicht nullptr
      * @param count Anzahl der Stationen im Array
      *
-     * @note Die Stationsnamen werden nur als Zeiger gespeichert, nicht kopiert.
-     *       Die Stationsdaten müssen für die gesamte Dialogdauer gültig bleiben.
-     * @note Erfordert gültige Dialoggrenzen (setBounds mit w,h > 0).
-     *       Bei ungültigen Grenzen wird nicht gestartet.
+     * @note Die Stationsnamen werden nur als Zeiger gespeichert, nicht kopiert. Die Stationsdaten müssen für die gesamte Dialogdauer gültig bleiben.
+     * @note Erfordert gültige Dialoggrenzen (setBounds mit w,h > 0). Bei ungültigen Grenzen wird nicht gestartet.
      * @note Es werden nur die ersten MAX_PRESETS Favoriten angezeigt.
      */
     void start(Station *stations, int count);
@@ -106,29 +103,29 @@ public:
 
 private:
     /**
-     * @brief Layoutmaße für 1024x600 (Originalwerte bei 800x480 jeweils angegeben)
+     * @brief Layoutmaße für 1024x600
      */
     struct UIConfig
     {
-        static constexpr int PADDING = 25;          ///< Innenabstand, Original 20
-        static constexpr int BORDER_RADIUS = 5;     ///< Eckenradius, Original 4
-        static constexpr int BORDER = 2;            ///< Dialograhmen, Original 1
-        static constexpr int TITLE_Y_OFFSET = 13;   ///< Original 10
-        static constexpr int TITLE_Y_SHIFT = 10;    ///< Zusätzlicher Versatz der Titelzeile, Original 8
-        static constexpr int SEPARATOR_Y = 60;      ///< Original 48
-        static constexpr int SEPARATOR_HEIGHT = 3;  ///< Original 2
-        static constexpr int CONTENT_START_Y = 88;  ///< Original 70
-        static constexpr int EMPTY_HINT_Y = 100;    ///< Hinweis ohne Favoriten unter CONTENT_START_Y, Original 80
+        static constexpr int PADDING = 25;          ///< Innenabstand
+        static constexpr int BORDER_RADIUS = 5;     ///< Eckenradius
+        static constexpr int BORDER = 2;            ///< Dialograhmen
+        static constexpr int TITLE_Y_OFFSET = 13;
+        static constexpr int TITLE_Y_SHIFT = 10;    ///< Zusätzlicher Versatz der Titelzeile
+        static constexpr int SEPARATOR_Y = 60;
+        static constexpr int SEPARATOR_HEIGHT = 3;
+        static constexpr int CONTENT_START_Y = 88;
+        static constexpr int EMPTY_HINT_Y = 100;    ///< Hinweis ohne Favoriten unter CONTENT_START_Y
 
         // Tasten
-        static constexpr int BUTTON_HEIGHT = 56;        ///< Original 45
-        static constexpr int BUTTON_SPACING = 19;       ///< Original 15, 18,75 aufgerundet, das Raster 56 + 19 = 75 ist genau 1,25 x 60
-        static constexpr int CANCEL_BUTTON_HEIGHT = 56; ///< Original 45
-        static constexpr int NUMBER_CIRCLE_SIZE = 50;   ///< Original 40
-        static constexpr int BUTTON_BORDER = 2;         ///< Original 1
-        static constexpr int BUTTON_BORDER_PRESSED = 3; ///< Original 2
-        static constexpr int BUTTON_INSET = 6;          ///< Abstand Zahlenkreis zur Kante, Original 5
-        static constexpr int BUTTON_ICON_GAP = 13;      ///< Abstand Zahlenkreis zum Namen, Original 10
+        static constexpr int BUTTON_HEIGHT = 56;
+        static constexpr int BUTTON_SPACING = 19;       ///< Ergibt mit BUTTON_HEIGHT ein Raster von 75
+        static constexpr int CANCEL_BUTTON_HEIGHT = 56;
+        static constexpr int NUMBER_CIRCLE_SIZE = 50;
+        static constexpr int BUTTON_BORDER = 2;
+        static constexpr int BUTTON_BORDER_PRESSED = 3;
+        static constexpr int BUTTON_INSET = 6;          ///< Abstand Zahlenkreis zur Kante
+        static constexpr int BUTTON_ICON_GAP = 13;      ///< Abstand Zahlenkreis zum Namen
         static constexpr int BUTTONS_PER_COLUMN = 5;    ///< Tasten je Spalte
     };
 

@@ -170,7 +170,7 @@ public:
         return m_timeRevision.load();
     }
 
-    /** @brief Prüft/serialisiert nur das versionierte Konfigurationsformat. */
+    /** @brief Prüft Felder und Wertebereiche einer Konfiguration (CrowPanelConfig::valid), ohne etwas zu speichern. */
     static bool validConfiguration(const Settings::Configuration &config);
     /** @brief Art eines Dateiauftrags der Weboberfläche. */
     enum class WebFileKind : uint8_t
@@ -291,7 +291,7 @@ private:
     std::atomic<bool> m_ftpDone{false};                  ///< Abschluss des zuletzt übergebenen FTP-Auftrags
     TaskHandle_t m_ftpWaiter = nullptr;                  ///< Wartender FTP-Task, erhält eine Benachrichtigung
     char m_ftpPassword[FtpProtocol::PasswordCapacity]{}; ///< Gültiges FTP-Passwort, leer ohne. Geschützt durch m_configLock
-    std::atomic<uint32_t> m_ftpPasswordRevision{0};      ///< Siehe ftpPasswordRevision()
+    std::atomic<uint32_t> m_ftpPasswordRevision{0};      ///< Zähler der bestätigt gespeicherten neuen FTP-Passwörter, 0 ohne Passwort
     std::atomic<uint8_t> m_ftpPasswordRequest{0};        ///< 1 Passwort sicherstellen, 2 erneuern. Vom Worker abgeholt
     /** @brief Legt den FTP-Kartenzustand im PSRAM an. @return false ohne Speicher. */
     bool beginFtp();
@@ -339,7 +339,7 @@ private:
     void updateNetwork();
     Settings::Configuration m_config;
     CrowPanelConfig::Extras m_extras;
-    ModernFarben m_modern = ModernVorgabe;                                ///< Gespeicherte Grundfarben von Modern, geschützt durch m_configLock
+    ModernFarben m_modern = ModernVorgabe;                               ///< Gespeicherte Grundfarben von Modern, geschützt durch m_configLock
     bool m_modernStored = false;                                         ///< rr_crowpanel/modern_v1 vorhanden, geschützt durch m_configLock
     QueueHandle_t m_modernRequests = nullptr, m_modernResults = nullptr; ///< Aufträge und Abschlüsse für die Grundfarben, Tiefe je 1
     ModernRequest m_modernWork;                                          ///< Kopierter Auftrag im Dienstworker

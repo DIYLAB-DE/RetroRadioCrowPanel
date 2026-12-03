@@ -48,7 +48,7 @@ namespace
         return perimanGetPinBusType(pin) == ESP32_BUS_TYPE_INIT && !config.oe && (!config.oe_ctrl_by_periph || config.sig_out == SIG_GPIO_OUT_IDX);
     }
 
-    /** @brief Wie notDriven(), zusätzlich Eingang mit Pull-down wie nach begin(). */
+    /** @brief Prüft zusätzlich zu notDriven(), dass der Pin noch wie nach begin() Eingang mit Pull-down ist. */
     bool restingInput(uint8_t pin, gpio_io_config_t &config)
     {
         return notDriven(pin, config) && config.ie && config.pd && !config.pu;
@@ -129,7 +129,7 @@ bool BtSender::begin()
     m_orders = xQueueCreate(OrderSlots, sizeof(Order));
     if (!m_orders)
         return false;
-    // Der Stack liegt im PSRAM wie beim FTP-Dienst: Der Task schreibt nie in den Flash.
+    // Der Stack darf im PSRAM liegen, weil der Task nie in den Flash schreibt.
     if (xTaskCreatePinnedToCoreWithCaps(task, "bt", StackBytes, this, 1, &m_task, 0, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT) == pdPASS)
         return true;
     m_task = nullptr;
@@ -457,7 +457,7 @@ bool BtSender::routeI2s()
             return false;
         }
     }
-    // Wie der I2S-Treiber an den Codec-Pins: Ausgang einschalten, dann das Peripheriesignal auf den Pin legen. Die schwächste Treiberstufe reicht für den Bittakt (bis 3,1 MHz bei 48 kHz, 6,1 MHz bei 96 kHz) über rund 20 cm und dämpft Überschwingen und Übersprechen zwischen den ungeschirmten Dupont-Kabeln ohne Serienwiderstand (nicht gemessen).
+    // Reihenfolge des I2S-Treibers an den Verstärkerpins: Ausgang einschalten, dann das Peripheriesignal auf den Pin legen. Die schwächste Treiberstufe reicht für den Bittakt (bis 3,1 MHz bei 48 kHz, 6,1 MHz bei 96 kHz) über rund 20 cm und dämpft Überschwingen und Übersprechen zwischen den ungeschirmten Dupont-Kabeln ohne Serienwiderstand (nicht gemessen).
     for (size_t i = 0; i < LineCount; ++i)
     {
         const gpio_num_t pin = static_cast<gpio_num_t>(LinePins[i]);

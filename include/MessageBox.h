@@ -53,8 +53,6 @@ namespace SettingsUi
 
     /** @brief Prüft begrenzten, terminierenden UTF-8-Text ohne Steuerzeichen. @param text Puffer. @param capacity Puffergröße. @return Gültigkeit. */
     bool validText(const char *text, size_t capacity);
-    /** @brief Entfernt das letzte vollständige UTF-8-Zeichen. @param text Terminierender Puffer. */
-    void eraseLast(char *text);
 }
 
 #endif

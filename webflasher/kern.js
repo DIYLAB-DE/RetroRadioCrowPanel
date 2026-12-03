@@ -13,14 +13,13 @@ export const CH340_KENNUNGEN = [
   { usbVendorId: 0x1a86, usbProductId: 0x7523 },
 ];
 
-/** Fehler mit Textschlüssel für die Oberfläche. werte füllt die Platzhalter des Textes, geschrieben sagt, ob schon in den Flash geschrieben wurde. */
+/** Fehler mit Textschlüssel für die Oberfläche. werte füllt die Platzhalter des Textes. */
 export class FlasherFehler extends Error {
-  constructor(schluessel, werte = {}, geschrieben = false) {
+  constructor(schluessel, werte = {}) {
     super(schluessel);
     this.name = "FlasherFehler";
     this.schluessel = schluessel;
     this.werte = werte;
-    this.geschrieben = geschrieben;
   }
 }
 
@@ -38,6 +37,15 @@ function pfadErlaubt(pfad) {
 }
 
 export const FIREFOX_AB = 160; // älteste am Gerät geprüfte Firefox-Version
+
+/**
+ * Ob der Browser auf einem Smartphone oder Tablet läuft. Auf Android-Tablets kann mobile false sein, deshalb zählt auch die Browserkennung. In der Desktopansicht gibt sich ein Android-Browser als Rechner aus und wird nicht erkannt.
+ * @param {{mobile?: boolean} | undefined} daten navigator.userAgentData, undefined in Browsern ohne diese Schnittstelle
+ * @param {string} kennung navigator.userAgent
+ */
+export function istMobil(daten, kennung) {
+  return daten?.mobile === true || /Android|iPhone|iPad|iPod/i.test(kennung);
+}
 
 /**
  * Ob der Browser für den Web-Flasher freigegeben ist. Am Gerät geprüft sind Chrome und Firefox am Rechner. Freigegeben sind Browser auf Chromium-Grundlage (Chrome, Edge, Opera) und Firefox ab FIREFOX_AB. Andere Browser und ältere Firefox-Versionen bleiben gesperrt, auch wenn sie Web Serial anbieten, ebenso Smartphones und Tablets: Mit ihnen ist der Ablauf nicht geprüft.

@@ -12,7 +12,7 @@
 /**
  * @brief Struktur für geparste Metadaten
  *
- * Speichert die extrahierten Metadaten aus ID3-Tags. Verwendet feste Puffer um dynamische Speicherverwaltung zu vermeiden.
+ * Speichert die extrahierten Metadaten aus ID3-Tags. Feste Puffer, ohne Heap-Allokation.
  */
 struct AudioMetadata
 {
@@ -48,9 +48,9 @@ struct AudioMetadata
 };
 
 /**
- * @brief Enumeration für verschiedene Audio-Event-Typen
+ * @brief Art eines Audio-Events
  *
- * Diese Enumeration definiert alle möglichen Event-Typen, die vom AudioManager verarbeitet werden können.
+ * Diese Art bestimmt, wie der Text des Events zu lesen ist. Der AudioManager leitet sie aus den Meldungen von audio-lite ab.
  */
 enum class AudioManagerEventType
 {
@@ -137,7 +137,7 @@ public:
         uint32_t pcmGaps = 0, pcmGapMs = 0, inputBytes = 0;             ///< Lücken zwischen PCM-Blöcken seit dem Start des Geräts, deren Summe in ms und der Füllstand des Eingangspuffers in Byte
     };
 
-    /** @brief Prüft frisches PCM der aktuellen Quelle vor dem Freigeben des Codecs. @param status Konsistentes Audioabbild. @param requestId Aktuell gewünschte Wiedergabe. @return Signal ist bereit. */
+    /** @brief Prüft frisches PCM der aktuellen Quelle vor dem Freigeben des Verstärkers. @param status Konsistentes Audioabbild. @param requestId Aktuell gewünschte Wiedergabe. @return Signal ist bereit. */
     static bool canOutput(const Status &status, uint32_t requestId);
 
     /** @brief Zeitüberschreitung ohne PCM im Audioworker. Der Abstand wird vorzeichenbehaftet ausgewertet, damit weder der Überlauf von millis() noch ein Zeitstempel, den der audio-lite-Task nach dem Lesen von now schreibt, einen Abbruch auslöst. @param now millis(), gelesen nach lastPcm. @param lastPcm Zeitstempel des letzten PCM-Blocks, 0 ohne Block seit Start oder Fortsetzen. @param started millis() beim Start oder Fortsetzen. @return true, wenn mehr als PcmTimeoutMs vergangen sind. */
@@ -148,7 +148,7 @@ public:
 
     /** @brief Startet den einzigen Besitzer von Audio/I2S. @return true bei angelegter Queue und Task. */
     bool begin();
-    /** @brief Fordert einen Stream an. Der UI-Task muss den Codec vorher stummschalten. @param url Vollständige Stream-URL, wird kopiert. @param stationIndex Senderindex. @return true bei übernommener Anforderung. */
+    /** @brief Fordert einen Stream an. Der UI-Task muss den Verstärker vorher ausschalten. @param url Vollständige Stream-URL, wird kopiert. @param stationIndex Senderindex. @return true bei übernommener Anforderung. */
     bool requestStart(const char *url, int stationIndex, uint32_t requestId = 0);
     /** @brief Startet eine lokale Datei im einzigen Audioworker. @param path Geprüfter VFS-Pfad unter /sdcard/. @param requestId Wiedergabekennung. @return Auftrag kopiert. */
     bool requestFile(const char *path, uint32_t requestId);
@@ -176,7 +176,7 @@ public:
 
     /** @brief Prüft und übernimmt Eckfrequenzen, Basisbreite und Loudness ohne Decoderzugriff. @return Werte gültig. */
     bool setTuning(const Tuning &tuning);
-    /** @brief Fordert Stopp an, der UI-Task schaltet den Codec zuvor sofort stumm. */
+    /** @brief Fordert Stopp an, der UI-Task schaltet den Verstärker zuvor sofort aus. */
     void requestStop();
     /** @brief Liefert publizierte Diagnosedaten ohne Decoder-/Netzwerkzugriff. @return Aktueller Status. */
     Status getStatus() const;
@@ -421,7 +421,7 @@ private:
     std::atomic<uint8_t> m_qHead{0};                      ///< Schreib-Index (Producer)
     std::atomic<uint8_t> m_qTail{0};                      ///< Lese-Index (Consumer)
     QueuedEvent m_evtQ[EVENT_Q_CAP];                      ///< Event-Queue-Puffer
-    portMUX_TYPE m_evtMux = portMUX_INITIALIZER_UNLOCKED; ///< Mutex für thread-sichere Queue-Operationen
+    portMUX_TYPE m_evtMux = portMUX_INITIALIZER_UNLOCKED; ///< Spinlock für die Event-Queue
 
     /**
      * @brief Legt ein Text-Event in die Queue (thread-sicher)
@@ -431,7 +431,7 @@ private:
     inline void enqueueEvent_(AudioManagerEventType type, const char *text);
 
     /**
-     * @brief Prüft ob Queue leer ist (nur intern, nicht thread-sicher)
+     * @brief Prüft, ob die Queue leer ist (nur intern, nicht thread-sicher)
      */
     inline bool qIsEmpty_() const
     {
@@ -439,7 +439,7 @@ private:
     }
 
     /**
-     * @brief Prüft ob Queue voll ist (nur intern, nicht thread-sicher)
+     * @brief Prüft, ob die Queue voll ist (nur intern, nicht thread-sicher)
      */
     inline bool qIsFull_() const
     {
@@ -475,18 +475,18 @@ private:
     const char *findTagValue(const char *str, const char **patterns, int patternCount) const;
 
     /**
-     * @brief Prüft ob Metadaten-String gültig ist
+     * @brief Prüft, ob ein Metadaten-String gültig ist
      * @param str Der zu prüfende String
      * @return true wenn String gültig erscheint, false wenn verstümmelt
      */
     bool isValidMetadataString(const char *str) const;
 
     /**
-     * @brief Bereinigt ID3-Strings und erkennt UTF-16
-     * @param input Eingabe-String (möglicherweise verstümmelt)
-     * @param output Ausgabepuffer für den bereinigten String
+     * @brief Kopiert einen ID3-Text und weist ihn ab, wenn er mit einer UTF-16-BOM beginnt, Steuerzeichen enthält oder nur aus Leerraum besteht
+     * @param input Text aus audio-lite, möglicherweise verstümmelt
+     * @param output Ausgabepuffer, bei einer UTF-16-BOM oder Steuerzeichen leer
      * @param maxLen Größe des Ausgabepuffers
-     * @return true wenn String gültig, false wenn leer/ungültig
+     * @return true bei verwertbarem Text
      */
     bool cleanId3String(const char *input, char *output, size_t maxLen);
 
@@ -536,7 +536,7 @@ private:
      *
      * Einziges Synchronisationssignal zwischen Producer (PCM-Callback) und Consumer (UI-Loop):
      * - false: Producer darf schreiben, Consumer hat nichts zu lesen
-     * - true:  Producer hat geschrieben, Consumer darf lesen
+     * - true: Producer hat geschrieben, Consumer darf lesen
      *
      * acquire/release garantiert, dass alle Daten-Schreiboperationen vor dem store(true) für den Consumer nach dem load() sichtbar sind und umgekehrt.
      */

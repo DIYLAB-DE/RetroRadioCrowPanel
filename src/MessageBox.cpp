@@ -1,9 +1,6 @@
 #include "MessageBox.h"
 #include <cstring>
 
-// Modalverhalten und tatsächlicher AA-Hintergrund selektiv nach RetroRadio/MessageBox.cpp,
-// ea4229a34fb39faaff23619092cf09cafb8c51cf, native Geometrie und zentrale Kontaktzufuhr neu.
-// GPL-3.0, siehe referenz/RetroRadio-LICENSE.
 int SettingsUi::Contact::process(TouchPhase phase, int target)
 {
     if (phase == TouchPhase::Press)
@@ -49,16 +46,4 @@ bool SettingsUi::validText(const char *text, size_t capacity)
                 return false;
     }
     return true;
-}
-
-void SettingsUi::eraseLast(char *text)
-{
-    size_t length = strlen(text);
-    if (!length)
-        return;
-    do
-    {
-        --length;
-    } while (length && (static_cast<unsigned char>(text[length]) & 0xc0) == 0x80);
-    text[length] = 0;
 }

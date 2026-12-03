@@ -48,7 +48,7 @@ public:
     /** @brief Vom UI-Task veröffentlichter Zustand für /api/status. */
     struct State
     {
-        bool locked = true, radio = false, muted = true, playing = false; ///< PIN-Sperre aktiv, Radiobetrieb statt SD-Player, stumm, Wiedergabe läuft
+        bool locked = true, radio = false, muted = true, playing = false;  ///< PIN-Sperre aktiv, Radiobetrieb statt SD-Player, stumm, Wiedergabe läuft
         bool sdBusy = false;                                               ///< SD-Wiedergabe läuft oder ein SD-Auftrag wartet, solange vergibt der Koordinator keine Kartensperre
         uint8_t volume = 10, eyeStyle = 0;                                 ///< Pegel und gewählter Stil des Magischen Auges
         int8_t balance = 0, tone[3]{};                                     ///< Balance und drei EQ-Werte
@@ -74,7 +74,7 @@ public:
         return m_shotBusy.load();
     }
 
-    /** @brief Entwertet Websitzungen nach PINänderungen oder einer erneuten Displaysperre. */
+    /** @brief Entwertet Websitzungen nach PIN-Änderungen oder einer erneuten Displaysperre. */
     void invalidateSessions()
     {
         m_authGeneration.fetch_add(1);
@@ -140,7 +140,7 @@ private:
     esp_err_t upload(httpd_req_t *request);
     /** @brief Liefert /screenshot als Datenstrom, belegt dafür den Aufnahmeplatz bis zum Ende der Übertragung. */
     esp_err_t screenshot(httpd_req_t *request);
-    /** @brief Erzeugt ausschließlich öffentliche Statusfelder, WLANpasswort und PIN werden nie serialisiert. */
+    /** @brief Erzeugt ausschließlich öffentliche Statusfelder, WLAN-Passwort und PIN werden nie serialisiert. */
     char *statusJson(bool radio);
 };
 #endif

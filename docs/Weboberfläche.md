@@ -74,7 +74,7 @@ Während der SD-Player abspielt, sind Dateimanager und FTP für die Karte gesper
 
 ### FTP
 
-Über dem Dateimanager steht die FTP-Zeile mit Adresse, Port, Benutzer und Passwort. Mit ihrem Schalter schaltest Du FTP ein oder aus. Nach jedem Neustart des CrowPanel ist FTP aus. Der Benutzer heißt **`crow`**, das Passwort erzeugt das Gerät selbst. **Passwort anzeigen** blendet es ein, **Passwort kopieren** legt es in die Zwischenablage, **Neues Passwort** erzeugt nach einer Rückfrage ein neues und trennt eine bestehende Verbindung. Die Zeile **FTP** unter **Einstellungen -> Info & Neustart** zeigt, ob FTP läuft, das Passwort steht nur hier.
+Über dem Dateimanager steht die FTP-Zeile mit Adresse, Port, Benutzer und Passwort. Mit ihrem Schalter schaltest Du FTP ein oder aus. Nach jedem Neustart des CrowPanel ist FTP aus. Der Benutzer heißt **`crow`**, das Passwort erzeugt das Gerät selbst. **Passwort anzeigen** blendet es ein, **Passwort kopieren** legt es in die Zwischenablage, **Neues Passwort** erzeugt nach einer Rückfrage ein neues und trennt eine bestehende Verbindung. Ob FTP läuft und wie das Passwort lautet, steht nur hier, nicht am Gerät.
 
 [![FTP-Zugang](bilder/web/ftp-klein.png)](bilder/web/ftp.png)
 

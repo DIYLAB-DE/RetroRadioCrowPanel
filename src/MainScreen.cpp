@@ -1,7 +1,6 @@
 /*
- * Diese Klasse geht auf lgfx::LGFX_Button aus LovyanGFX zurück und ist stark erweitert worden.
- * Die Herkunft zeigt sich unter anderem an _init_button, drawButton, contains, press, isPressed,
- * justPressed, justReleased, dem Zeichenrückruf und den Feldern für Textversatz und Ausrichtung.
+ * Zeichnen und Trefferfläche der drei Tasten (drawButton und buttonAt) folgen der Klasse UiButton und
+ * gehen damit auf lgfx::LGFX_Button aus LovyanGFX zurück.
  * LovyanGFX selbst folgt darin TFT_eSPI von Bodmer und dieses wiederum Adafruit_GFX.
  *
  * Copyright (c) 2020 lovyan03 (https://github.com/lovyan03)
@@ -35,7 +34,6 @@
 #include <sys/time.h>
 #endif
 
-// Zeichenpfade und Geometrie selektiv aus DIYLAB-DE/RetroRadio, ea4229a34fb39faaff23619092cf09cafb8c51cf, MainScreen.cpp und Button.cpp. GPL-3.0 sowie obiger Button-Hinweis, siehe referenz/RetroRadio-LICENSE. Die nativen Maße stehen mit Originalwert in MainScreenLayout.h.
 namespace
 {
     namespace Buttons = MainScreenLayout::Buttons;
@@ -51,13 +49,13 @@ namespace
     static_assert(Clock::SPRITE_Y < Buttons::START_Y && Buttons::START_Y + Buttons::SIZE < Clock::SPRITE_Y + Clock::SPRITE_H);
     static_assert(Clock::SPRITE_X + Clock::SPRITE_W < Buttons::START_X && Buttons::START_X + Buttons::GRID_W < Width);
 
-    constexpr float HourHandRatio = 0.55f;      ///< Länge des Stundenzeigers relativ zum Radius, Wert des Originals
-    constexpr float MinuteHandRatio = 0.75f;    ///< Länge des Minutenzeigers relativ zum Radius, Wert des Originals
-    constexpr float SecondHandRatio = 0.95f;    ///< Länge des Sekundenzeigers bis zur Spitze relativ zum Radius, Wert des Originals
-    constexpr float CounterWeightRatio = 0.2f;  ///< Rückstück des Sekundenzeigers relativ zum Radius, Wert des Originals
-    constexpr float HandWidthRatio = 0.025f;    ///< Halbbreite von Stunden- und Minutenzeiger relativ zum Radius, Wert des Originals
-    constexpr float SecondWidthRatio = 0.015f;  ///< Halbbreite des Sekundenzeigers an der Achse relativ zum Radius, Wert des Originals
-    constexpr float CenterCircleRatio = 0.08f;  ///< Radius der Achse relativ zum Radius, Wert des Originals
+    constexpr float HourHandRatio = 0.55f;      ///< Länge des Stundenzeigers relativ zum Radius
+    constexpr float MinuteHandRatio = 0.75f;    ///< Länge des Minutenzeigers relativ zum Radius
+    constexpr float SecondHandRatio = 0.95f;    ///< Länge des Sekundenzeigers bis zur Spitze relativ zum Radius
+    constexpr float CounterWeightRatio = 0.2f;  ///< Rückstück des Sekundenzeigers relativ zum Radius
+    constexpr float HandWidthRatio = 0.025f;    ///< Halbbreite von Stunden- und Minutenzeiger relativ zum Radius
+    constexpr float SecondWidthRatio = 0.015f;  ///< Halbbreite des Sekundenzeigers an der Achse relativ zum Radius
+    constexpr float CenterCircleRatio = 0.08f;  ///< Radius der Achse relativ zum Radius
     constexpr int SignalBarsWidth = Indicators::SIGNAL_BAR_COUNT * Indicators::SIGNAL_BAR_W + (Indicators::SIGNAL_BAR_COUNT - 1) * Indicators::SIGNAL_BAR_GAP; ///< Breite aller WLAN-Balken
     constexpr int SignalBarsHeight = Indicators::SIGNAL_BAR_H[Indicators::SIGNAL_BAR_COUNT - 1];                                                              ///< Höhe des höchsten WLAN-Balkens
 #if defined(ARDUINO_ARCH_ESP32)
@@ -398,7 +396,7 @@ void MainScreen::drawAnalogClock(lgfx::LGFX_Sprite *buffer, int centerX, int cen
         return;
     drawDial(buffer, centerX, centerY, radius);
 
-    // Zeiger nur zeichnen wenn die Systemzeit plausibel ist. Ohne NTP-Sync und ohne gepufferte RTC bleibt das Zifferblatt leer - so sieht der Anwender sofort, dass keine aktuelle Uhrzeit verfügbar ist.
+    // Zeiger nur bei plausibler Systemzeit zeichnen. Ohne NTP-Abgleich und ohne gepufferte RTC bleibt das Zifferblatt leer, damit sofort sichtbar ist, dass keine aktuelle Uhrzeit vorliegt.
     if (m_status.timeValid)
     {
         const int DEGREES_PER_HOUR = 30;

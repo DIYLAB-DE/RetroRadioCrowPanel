@@ -1,5 +1,4 @@
 #include "CrowPanelRender.h"
-// Bedienrollen und Wickelmodell aus DIYLAB-DE/RetroRadio, ea4229a34fb39faaff23619092cf09cafb8c51cf, GPL-3.0 gemäß Repository-LICENSE.
 // Native 1024x600-Zeichenfläche (SdPlayerLayout) mit asynchronen Auftragsbestätigungen und zentraler Dienstanbindung (AppServices).
 #include "SDPlayer.h"
 #include "VisualizerView.h"
@@ -23,9 +22,9 @@ namespace
     namespace RL = RadioLayout;
     constexpr int ListX = SL::Playlist::X, ListY = SL::Playlist::Y, ListWidth = SL::Playlist::W, RowHeight = SL::Playlist::ROW_H, ListHeight = SL::Playlist::H;
     constexpr uint32_t HoldDelay = 600, SeekRepeat = 400, SeekStep = 10;
-    constexpr uint32_t RepeatHold = 800; ///< Haltezeit von Play in ms, ab der die ganze Playlist wiederholt wird, Original 800
+    constexpr uint32_t RepeatHold = 800; ///< Haltezeit von Play in ms, ab der die ganze Playlist wiederholt wird
     constexpr uint32_t HomeHold = 800;   ///< Haltezeit des Hauses in ms, ab der statt des Hauptmenüs der Schlaftimer öffnet
-    constexpr int KnobX = RL::Knob::X + RL::Knob::MID, KnobY = RL::Knob::Y + RL::Knob::MID; ///< Drehknopfmitte, Original (53,426)
+    constexpr int KnobX = RL::Knob::X + RL::Knob::MID, KnobY = RL::Knob::Y + RL::Knob::MID; ///< Drehknopfmitte
 
     /** @brief Länge des Ordneranteils von path einschließlich des letzten Schrägstrichs, 0 ohne Schrägstrich. */
     size_t folderLength(const char *path)
@@ -93,6 +92,7 @@ void SdPlayer::hide()
 
 void SdPlayer::invalidate()
 {
+    m_knobGlide.stop();
     m_fullDirty = true;
     m_dirty = All;
     if (m_visualizer)
@@ -195,7 +195,7 @@ bool SdPlayer::request(SdPlayerAction::Type type, uint32_t position, const Track
         m_pending = action.requestId;
         m_pendingType = type;
     }
-    // Lautstärke, Balance und Klang zeichnen Knopf bzw. Schieberegler erst mit dem bestätigten Wert aus setPlayback(). Beim Drehen kommt bis dahin je Durchlauf ein neuer Auftrag, und Kopfzeile samt Tastenleiste kosteten jedes Mal rund 55 ms.
+    // Lautstärke, Balance und Klang zeichnen Knopf bzw. Schieberegler erst mit dem bestätigten Wert aus setPlayback(). Beim Drehen kommt bis dahin je Durchlauf ein neuer Auftrag, und Metadatenzeile samt Tastenleiste kosteten jedes Mal rund 55 ms.
     if (clearedError || (type != SdPlayerAction::Type::Volume && type != SdPlayerAction::Type::Balance && type != SdPlayerAction::Type::Tone))
         m_dirty |= Header | Controls;
     return true;
@@ -331,8 +331,14 @@ void SdPlayer::setPlayback(const SdPlaybackStatus &status)
 {
     if (m_haveAudio && static_cast<int32_t>(status.revision - m_audioRevision) <= 0)
         return;
+    const bool first = !m_haveAudio;
     m_haveAudio = true;
     m_audioRevision = status.revision;
+    // Eine Lautstärke, die sich ohne Finger um wenige Stufen ändert, erreicht die Markierung gleitend statt im Sprung. Stumm und der erste Zustand stellen sie sofort.
+    if (status.muted != m_state.muted)
+        m_knobGlide.stop();
+    else
+        m_knobGlide.change(m_state.volume, status.volume, !first && m_visible && m_pressed != 7 && !status.muted);
     // Knopf (rund 9 ms) und Schieberegler (rund 14 ms) nur einzeln neu zeichnen, die ganze Tastenleiste dazu verzögerte jede Lautstärkestufe
     if (status.volume != m_state.volume || status.muted != m_state.muted)
         m_dirty |= Knob;
@@ -716,7 +722,7 @@ bool SdPlayer::touch(const SdTouch &physical)
             presentRect(RL::Dialog::SLEEP_X, RL::Dialog::SLEEP_Y, RL::Dialog::SLEEP_W, RL::Dialog::SLEEP_H);
         return true;
     }
-    // Der Visualizer erhält wie beim Radio Koordinaten relativ zu seiner Fläche.
+    // Der Visualizer erhält Koordinaten relativ zu seiner Fläche.
     const auto visualizerTouch = [&](bool contact)
     {
         RadioPreferences before, after;
@@ -794,7 +800,7 @@ bool SdPlayer::touch(const SdTouch &physical)
                     request(SdPlayerAction::Type::Volume, 0, nullptr, v);
             }
         }
-        // Wie im Radio auch aus einer freien Stelle heraus, etwa dem Rand eines Knopfs am Bahnende. Playlist, Fortschritt, Drehknopf, Visualizer und Tasten behalten ihre Berührung.
+        // Auch aus einer freien Stelle heraus, etwa dem Rand eines Knopfs am Bahnende. Playlist, Fortschritt, Drehknopf, Visualizer und Tasten behalten ihre Berührung.
         if (m_hit == Hit::None || (m_hit >= Hit::Balance && m_hit <= Hit::High))
             trackRequest(trackTouch(true));
         if (m_hit == Hit::Progress)
@@ -1121,7 +1127,7 @@ void SdPlayer::draw()
             drawMetaText(true);
         const bool failure = stateText() != SdPlayerKey::Ready;
         const uint16_t text = farbe(Rolle::GemText);
-        // Meldungen stehen zwischen zwei Strichen wie das Datum im Originalradio: Der Trenner nach dem Leerzeichen bringt den vorderen, der angehängte Text den hinteren. Der Anhang spiegelt Leerzeichen und Trenner, damit die Meldung mittig steht.
+        // Meldungen stehen zwischen zwei Strichen: Der Trenner nach dem Leerzeichen bringt den vorderen, der angehängte Text den hinteren. Der Anhang spiegelt Leerzeichen und Trenner, damit die Meldung mittig steht.
         auto drawNotice = [&](SdPlayerKey key)
         {
             char notice[96];
@@ -1239,6 +1245,10 @@ void SdPlayer::draw()
             m_details.drawString(second, D::TEXT_X, D::LINE2_Y);
         present(m_details, SL::Cover::X, SL::Cover::DETAILS_Y);
     }
+    if (m_pressed == 7)
+        m_knobGlide.stop();
+    else if (m_knobGlide.advance(m_totalDegrees, m_state.muted ? 0 : m_state.volume, m_now))
+        m_dirty |= Knob;
     if (m_dirty & Controls)
         drawControls();
     else
@@ -1350,7 +1360,7 @@ void SdPlayer::updateScrollPhysics(uint32_t now)
     const uint32_t elapsed = now - m_lastScrollTime;
     if (elapsed < 16)
         return;
-    // Originalschritte für 60 Hz. Bei längeren Bildern werden sie nachgeholt, damit Trägheit und Rückfederung unabhängig von der Bildzeit gleich schnell laufen.
+    // Schritte für 60 Hz. Bei längeren Bildern werden sie nachgeholt, damit Trägheit und Rückfederung unabhängig von der Bildzeit gleich schnell laufen.
     const int steps = std::min<uint32_t>(elapsed / 16, 6);
     m_lastScrollTime = steps < 6 ? m_lastScrollTime + steps * 16 : now;
     m_dragged = false;
@@ -1399,7 +1409,7 @@ uint32_t SdPlayer::displayKbps(const char *path, uint32_t bitRate)
     const char *ext = path ? strrchr(path, '.') : nullptr;
     if (ext && !strcasecmp(ext, ".flac"))
         return bitRate / 1000;
-    // Wie snapToStandardBitrate im Original: nächstgelegene Standardrate, damit die mittelnde VBR-Schätzung nicht laufend neu zeichnen lässt.
+    // Nächstgelegene Standardrate, damit die mittelnde VBR-Schätzung nicht laufend neu zeichnen lässt.
     constexpr uint16_t rates[] = {32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320};
     uint32_t best = UINT32_MAX, result = bitRate / 1000;
     for (auto candidate : rates)

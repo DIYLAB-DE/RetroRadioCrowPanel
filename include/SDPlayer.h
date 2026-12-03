@@ -2,6 +2,7 @@
 #define SD_PLAYER_H
 
 #include "AudioSliderTouch.h"
+#include "KnobGlide.h"
 #include "FileExplorer.h"
 #include "SleepTimerDialog.h"
 #include "SettingsDialogs.h"
@@ -15,12 +16,12 @@ class VisualizerView;
 /** @brief Geometrie und Farben einer der acht Kassettenvorlagen, die Maße beziehen sich auf die Pixel der jeweiligen Vorlage. */
 struct CassetteDesign
 {
-    const unsigned short *bitmap; ///< 428x276-Farbtabelle (RGB565) der Kassette
+    const unsigned short *bitmap; ///< Pixel des Kassettenbilds (RGB565, 356x230)
     uint16_t labelText;           ///< Schriftfarbe des Interpreten auf dem Beschriftungsstreifen
     int16_t labelX;               ///< Interpreten-Zone, linke Kante
     int16_t labelY;               ///< Interpreten-Zone, obere Kante
     int16_t labelW;               ///< Interpreten-Zone, Breite, 0 = die Vorlage hat keinen freien Streifen
-    int16_t labelH;               ///< Interpreten-Zone, Höhe (Original fest 20)
+    int16_t labelH;               ///< Interpreten-Zone, Höhe
     uint16_t tape;                ///< dunklere Lagenringe im Bandwickel
     uint16_t tapeEdge;            ///< Grundfarbe des Bandwickels
     int16_t winX;                 ///< Bandfenster, linke Kante
@@ -28,12 +29,12 @@ struct CassetteDesign
     int16_t winW;                 ///< Bandfenster, Breite
     int16_t winH;                 ///< Bandfenster, Höhe
     int16_t hubY;                 ///< Höhe der Nabenzentren
-    int16_t hubXLeft;             ///< Nabenzentrum links. Voll gekachelte Fenster: im Original 82/202 (echter C-Kassetten-Abstand 42,5/100,4 der Breite)
+    int16_t hubXLeft;             ///< Nabenzentrum links. Voll gekachelte Fenster: echter C-Kassetten-Abstand (42,5/100,4 der Breite)
     int16_t hubXRight;            ///< Nabenzentrum rechts, Bullaugen-Designs folgen stattdessen den sichtbaren Vorlagen-Tellern
     float hubCoverR;              ///< Deckradius des Einheitsdorns: groß genug für den Vorlagen-Teller, klein genug für die Nabenöffnung
-    float reelRMin;               ///< Wickelradius leer, an die Proportionen der Vorlage angepasst. Im Original mindestens 25, damit der Einheitsdorn immer im Band sitzt
+    float reelRMin;               ///< Wickelradius leer, an die Proportionen der Vorlage angepasst. Mindestens 25 Pixel der 285er Vorlage, damit der Einheitsdorn immer im Band sitzt
     float reelRMax;               ///< Wickelradius voll: 24,5/42,5 des Nabenabstands, wie bei einer echten C90
-    float scale;                  ///< Faktor der Originalpixel dieser Vorlage. Skaliert Dorn, Lagenringe und Wickelversatz
+    float scale;                  ///< Faktor von Pixeln der 285er Vorlage auf native Pixel. Skaliert Dorn, Lagenringe und Wickelversatz
 };
 
 /** @brief Tatsächlich verfügbare zentrale Dienste und Zustand des aktuellen Mediums. */
@@ -71,8 +72,8 @@ struct SdPlayerAction
         Balance,           ///< Balance value setzen, -16..16
         Tone,              ///< Klangregler control (0 Tiefen, 1 Mitten, 2 Höhen) auf value dB setzen, -12..12
         VisualizerChanged, ///< Der Visualizermodus hat gewechselt
-        Reset,             ///< Wiedergabe und Playlist zurücksetzen
-        Sleep              ///< Schlaftimer starten
+        Reset,             ///< Lautstärke, Balance, Klang und Visualizermodus auf die Vorgaben setzen, die Playlist bleibt
+        Sleep              ///< Schlaftimer abgelaufen, Gerät in den Ruhezustand versetzen
     };
     Type type = Type::Stop;                                       ///< Art des Auftrags
     uint32_t requestId = 0, mediaGeneration = 0, playbackId = 0, trackId = 0; ///< Auftragskennung (nie 0). Kartengeneration. Kennung der Wiedergabe. Kennung des Titels
@@ -125,7 +126,7 @@ struct SdPlaybackStatus
     char title[128]{}, artist[128]{}, album[128]{};                ///< Metadaten, UTF-8
 };
 
-/** @brief Fertiges Cover. RGB565-Wörter in Hostreihenfolge, 345x330, synchron kopiert. */
+/** @brief Fertiges Cover. RGB565-Wörter in Hostreihenfolge, 288x275, synchron kopiert. */
 struct SdCoverFrame
 {
     /** @brief Ergebnis der Coversuche. */
@@ -249,10 +250,10 @@ private:
     /** @brief Bits der Bereiche, die neu zu zeichnen sind. */
     enum Dirty : uint16_t
     {
-        Header = 1,    ///< Kopfzeile mit Status
+        Header = 1,    ///< Statusmeldung in der Metadatenzeile
         Tape = 2,      ///< Kassette
         Cover = 4,     ///< Cover
-        Metadata = 8,  ///< Metadatenzeile
+        Metadata = 8,  ///< Interpret und Titel in der Metadatenzeile
         Progress = 16, ///< Fortschritt
         List = 32,     ///< Playlist
         Controls = 64, ///< Tastenleiste, Knopf und Regler
@@ -267,6 +268,7 @@ private:
     {
         int x, y, w, h;
 
+        /** @brief Prüft, ob ein Punkt im Rechteck liegt, rechte und untere Grenze ausgeschlossen. */
         bool contains(int px, int py) const
         {
             return px >= x && py >= y && px < x + w && py < y + h;
@@ -303,7 +305,7 @@ private:
     void drawControls();
     /** @brief Zeichnet vollständigen Rahmen ausschließlich nach Invalidierung. */
     void drawFrame();
-    /** @brief Zeichnet Kopf, Metadaten, Liste, Transport und Fortschritt nach Dirty-Bits. */
+    /** @brief Zeichnet die in m_dirty vorgemerkten Bereiche und überträgt sie. */
     void draw();
     /** @brief Zeichnet die Kassettengrundform und einen vorbereiteten Bandfensterausschnitt. */
     void drawTape(uint32_t now, bool force);
@@ -321,7 +323,7 @@ private:
     void drawCover();
     /** @brief Liefert den Textschlüssel des bestätigten aktuellen Zustands. */
     SdPlayerKey stateText() const;
-    /** @brief Anzeigewert der Bitrate wie im Original: verlustbehaftete Formate auf MP3-Standardraten gerundet, FLAC ungerundet. @param path Dateipfad für das Format. @param bitRate Gemessene Bitrate in bit/s. @return kbps, 0 ohne Bitrate. */
+    /** @brief Anzeigewert der Bitrate: verlustbehaftete Formate auf MP3-Standardraten gerundet, FLAC ungerundet. @param path Dateipfad für das Format. @param bitRate Gemessene Bitrate in bit/s. @return kbps, 0 ohne Bitrate. */
     static uint32_t displayKbps(const char *path, uint32_t bitRate);
 
     lgfx::LGFX_Device *m_display = nullptr;          ///< Ziel der Übertragung
@@ -341,7 +343,7 @@ private:
     bool m_haveServices = false, m_haveAudio = false, m_ready = false, m_visible = false, m_muted = true; ///< Dienststand und Audiostand empfangen, begin erfolgreich. Ansicht sichtbar, stumm
     bool m_confirmClear = false, m_fullDirty = true, m_coverReady = false; ///< Löschbestätigung offen, nächstes Bild vollständig. Cover übernommen
     bool m_stopping = false, m_localError = false;   ///< Stopp ist angefordert und unbestätigt. Fehler, der nicht von der Zentrale stammt
-    SdPlayerKey m_message = SdPlayerKey::Ready, m_coverMessage = SdPlayerKey::NoCover; ///< Statustext der Kopfzeile, Platzhaltertext des Covers
+    SdPlayerKey m_message = SdPlayerKey::Ready, m_coverMessage = SdPlayerKey::NoCover; ///< Statustext der Metadatenzeile, Platzhaltertext des Covers
     LangIndex m_language = LangIndex::DE;            ///< Sprache der Anzeige
     uint16_t m_dirty = All;                          ///< Zu zeichnende Bereiche als Dirty-Bits
     UiCanvas m_line, m_cover;                        ///< Zeilenpuffer der Tasten, Cover
@@ -359,8 +361,9 @@ private:
     void drawPause();
     bool m_cancelled = false, m_dragged = false, m_held = false; ///< Kontakt verworfen. Finger hat die Wischschwelle überschritten. Taste wurde gehalten: Vor- oder Rücklauf wiederholt oder Schlaftimer über das Haus geöffnet
     AudioSliderTouch m_trackTouch; ///< Ziehen, Tippen und Haltegeste an Balance und Klangreglern
+    KnobGlide m_knobGlide;         ///< Führt die Markierung des Lautstärkeknopfs gleitend nach, wenn sich die Lautstärke ohne Finger ändert
     uint32_t m_pressTime = 0, m_lastSeek = 0, m_seekTarget = 0, m_now = 0; ///< Zeiten in ms: Aufsetzen, letztes Spulen. Zielposition in Sekunden, letzte update-Zeit
-    // Maße nativ aus SdPlayerLayout, Originalwerte stehen dort.
+    // Maße nativ aus SdPlayerLayout.
     static constexpr int PLAYLIST_W = SdPlayerLayout::Playlist::W;     ///< Breite der Playlist
     static constexpr int COVER_W = SdPlayerLayout::Cover::W;           ///< Breite Cover
     static constexpr int COVER_H = SdPlayerLayout::Cover::H;           ///< Höhe Cover
@@ -405,7 +408,7 @@ private:
     static void cleanupFilename(const char *name, char *out, size_t size);
     /** @brief Aktualisiert Bandwickel und Naben aus bestätigtem Audiozustand. Das Band zeigt die Lage in der ganzen Playlist, jeder Titel belegt denselben Anteil. */
     void updateCassette(bool force = false);
-    /** @brief Zeichnet den Titel auf dem Kassettenstreifen. */
+    /** @brief Zeichnet den Interpreten auf den Etikettstreifen der Kassette, ohne freien Streifen nichts. */
     void drawCassetteLabel(bool force = false);
     /** @brief Übernimmt den vorbereiteten Kassettenkörper. */
     void drawCassetteBody();
@@ -429,9 +432,9 @@ private:
     void drawClock();
     /** @brief Zeichnet die analoge Uhr für den Goniometermodus. */
     void drawAnalogClock(UiCanvas *sprite, int &last, int32_t x, int32_t y, int minutes, int seconds);
-    /** @brief Zeichnet die Digitaluhr für die übrigen Visualizermodi. */
-    void drawDigitalClock(UiCanvas *sprite, int &last, int32_t x, int32_t y, int minutes, int seconds);
-    /** @brief Öffnet die Löschbestätigung oder den Schlafdialog. */
+    /** @brief Zeichnet die Digitaluhr für die übrigen Visualizermodi, bei laufendem Sleep-Timer rechts daneben einen Balken und darunter die Restzeit. @param timerTotalSeconds Gewählte Dauer des Timers in Sekunden, sie entspricht dem vollen Balken. */
+    void drawDigitalClock(UiCanvas *sprite, int &last, int32_t x, int32_t y, int minutes, int seconds, int timerTotalSeconds);
+    /** @brief Öffnet den Schlafdialog (Power) oder die Rückfrage zum Leeren oder Zurücksetzen. */
     void openDialog(Hit hit);
 };
 #endif

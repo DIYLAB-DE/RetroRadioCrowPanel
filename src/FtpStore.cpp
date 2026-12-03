@@ -312,7 +312,7 @@ void FtpStore::listNext(Job &job)
         }
         if (SystemEntries::hidden(entry.name, hidden))
             continue;
-        // Wie im Webportal: Ein Eintrag, dessen Pfad nicht in 255 Byte passt oder dessen Name ungültig ist, wird gezählt und übersprungen, statt die Liste abzubrechen.
+        // Ein Eintrag, dessen Pfad nicht in 255 Byte passt oder dessen Name ungültig ist, wird gezählt und übersprungen, statt die Liste abzubrechen.
         char path[FtpProtocol::MaxPath + 2];
         const int n = snprintf(path, sizeof(path), "%s/%s", strcmp(m_listPath, "/") ? m_listPath : "", entry.name);
         if (n <= 0 || static_cast<size_t>(n) > FtpProtocol::MaxPath || !WebValidation::path(path, false))
@@ -459,7 +459,7 @@ void FtpStore::rename(Job &job)
     if (!WebValidation::path(job.target, false) || !strcmp(job.path, "/"))
         return;
     const size_t length = strlen(job.path);
-    if (!strncmp(job.target, job.path, length) && job.target[length] == '/')
+    if (!strncasecmp(job.target, job.path, length) && job.target[length] == '/')
         return;
     Entry entry;
     job.status = stat(job.path, entry);

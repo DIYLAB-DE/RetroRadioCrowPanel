@@ -10,7 +10,6 @@
 #include <cstring>
 #include <cstdio>
 
-// Layouts und Zeichenpfade aus DIYLAB-DE/RetroRadio, ea4229a34fb39faaff23619092cf09cafb8c51cf, Keyboard/WifiList/MessageBox.cpp. GPL-3.0, siehe referenz/RetroRadio-LICENSE. Zentrale Kontaktphasen ersetzen die blockierenden Touchschleifen. Nativ in 1024x600, Maße mit Originalwerten in SettingsLayout.h.
 namespace
 {
     using Rect = SettingsUi::Rect;
@@ -20,7 +19,7 @@ namespace
     namespace G = SettingsLayout::Progress;
     constexpr const char *ACTION_BACKSPACE = "BACKSPACE", *ACTION_SHIFT = "SHIFT", *ACTION_CAPSLOCK = "CAPSLOCK", *ACTION_SYMBOLS = "SYMBOLS", *ACTION_LETTERS = "LETTERS", *ACTION_SPACE = "SPACE", *ACTION_OK = "OK", *ACTION_CANCEL = "CANCEL", *ACTION_LEFT = "LEFT", *ACTION_RIGHT = "RIGHT";
 
-    /** @brief Zeichnet eine UiButton-Schaltfläche ohne eigenen Display- oder Kontaktbesitz. Standard sind die nativen Werte Radius 5 (4), Rahmen 1 (1) und gedrückt 3 (2). */
+    /** @brief Zeichnet eine UiButton-Schaltfläche ohne eigenen Display- oder Kontaktbesitz. Standard sind Radius 5, Rahmen 2 und gedrückt 3. */
     void dialogButton(UiCanvas &c, Rect r, const char *label, uint16_t border, uint16_t fill, uint16_t text, bool pressed = false, const uint8_t *font = LeagueGothicCond43, uint8_t datum = MC_DATUM, int radius = K::R, uint8_t borderNormal = SettingsLayout::Style::BORDER, uint8_t borderPressed = SettingsLayout::Style::BORDER_PRESSED)
     {
         UiButton b;
@@ -173,7 +172,7 @@ const SettingsKeyDef SettingsKeyboard::LAYOUT_UPPERCASE[SettingsKeyboard::Layout
     {
         K("°", "°", 1.0f),
         K("!", "!", 1.0f),
-        K("\\", "\\", 1.0f),
+        K("\"", "\"", 1.0f),
         K("§", "§", 1.0f),
         K("$", "$", 1.0f),
         K("%", "%", 1.0f),
@@ -461,7 +460,7 @@ const SettingsKeyDef SettingsKeyboard::LAYOUT_EN_LOWERCASE[SettingsKeyboard::Lay
         K("m", "m", 1.0f),
         K(",", ",", 1.0f),
         K(".", ".", 1.0f),
-        K("-", "-", 1.0f),
+        K("/", "/", 1.0f),
         K_R("^SHIFT:30^", "SHIFT", 1.5f),
         K_END},
     // 5. Zeile
@@ -537,7 +536,7 @@ const SettingsKeyDef SettingsKeyboard::LAYOUT_EN_UPPERCASE[SettingsKeyboard::Lay
         K("M", "M", 1.0f),
         K(";", ";", 1.0f),
         K(":", ":", 1.0f),
-        K("_", "_", 1.0f),
+        K("?", "?", 1.0f),
         K_R("^SHIFT:30^", "SHIFT", 1.5f),
         K_END},
     // 5. Zeile
@@ -599,7 +598,7 @@ const SettingsKeyDef SettingsKeyboard::LAYOUT_EN_SYMBOLS_LOWERCASE[SettingsKeybo
         K("l", "l", 1.0f),
         K("ö", "ö", 1.0f),
         K("ä", "ä", 1.0f),
-        K("\\", "\\", 1.0f),
+        K("#", "#", 1.0f),
         K_END},
     // 4. Zeile
     {
@@ -611,9 +610,9 @@ const SettingsKeyDef SettingsKeyboard::LAYOUT_EN_SYMBOLS_LOWERCASE[SettingsKeybo
         K("b", "b", 1.0f),
         K("n", "n", 1.0f),
         K("m", "m", 1.0f),
-        K(",", ",", 1.0f),
-        K(".", ".", 1.0f),
-        K("-", "-", 1.0f),
+        K("<", "<", 1.0f),
+        K(">", ">", 1.0f),
+        K("|", "|", 1.0f),
         K_R("^SHIFT:30^", "SHIFT", 1.5f),
         K_END},
     // 5. Zeile
@@ -687,9 +686,9 @@ const SettingsKeyDef SettingsKeyboard::LAYOUT_EN_SYMBOLS_UPPERCASE[SettingsKeybo
         K("B", "B", 1.0f),
         K("N", "N", 1.0f),
         K("M", "M", 1.0f),
-        K(";", ";", 1.0f),
-        K(":", ":", 1.0f),
-        K("_", "_", 1.0f),
+        K("<", "<", 1.0f),
+        K(">", ">", 1.0f),
+        K("|", "|", 1.0f),
         K_R("^SHIFT:30^", "SHIFT", 1.5f),
         K_END},
     // 5. Zeile
@@ -826,7 +825,7 @@ SettingsUi::Rect SettingsKeyboard::eyeRect() const
 
 SettingsUi::Rect SettingsKeyboard::drawTitle(UiCanvas &c) const
 {
-    // Titelzeile bis vor die Schließen-Taste, überlange Titel endeten auch im Original unter der Taste.
+    // Titelzeile bis vor die Schließen-Taste, überlange Titel werden dort abgeschnitten.
     const Rect strip{Layout::DEFAULT_X + Layout::PADDING, Layout::DEFAULT_Y + Layout::PADDING, closeRect().x - Layout::DEFAULT_X - 2 * Layout::PADDING, Layout::LABEL_HEIGHT};
     const uint16_t grund = farbe(Rolle::GemGrund);
     c.fillRect(strip.x, strip.y, strip.w, strip.h, grund);
@@ -1292,7 +1291,7 @@ void SettingsWifiList::drawContent(UiCanvas &c) const
         c.drawString(net.ssid, LX + N::ROW_TEXT_X, y + N::ROW_H / 2);
         if (net.encrypted)
         {
-            // Schloss nativ. Original Bügel Radius 5, Stärke 2 bei cy-3, Körper 17x12 bei (cx-8,cy-2) mit 1 px Rand, Loch Radius 2 bei cy+3
+            // Schloss aus Bügel, Körper und Schlüsselloch
             const int cx = LX + LW - N::LOCK_RIGHT, cy = y + N::LOCK_Y;
             c.drawSmoothCircle(cx, cy - 4, 6.25f, 3, col, bg);
             c.fillSmoothRoundRect(cx - 10, cy - 3, 21, 15, 3, col);
@@ -1305,7 +1304,7 @@ void SettingsWifiList::drawContent(UiCanvas &c) const
                                                                      : netzSchwach);
         c.setTextDatum(MR_DATUM);
         c.drawString(signal, LX + LW - N::SIGNAL_RIGHT, y + N::ROW_H / 2);
-        // Trennlinie beidseitig 6 eingerückt (Original 5 und Breite LW-10)
+        // Trennlinie beidseitig 6 eingerückt
         if (!selected && i < static_cast<int>(m_count) - 1)
             c.fillRect(LX + N::SEP_X, y + N::ROW_H - SettingsLayout::Style::LINE, LW - 2 * N::SEP_X, SettingsLayout::Style::LINE, trenner);
     }
@@ -1355,7 +1354,8 @@ SettingsWifiList::Result SettingsWifiList::touch(Phase phase, int x, int y)
         if (m_listContact)
         {
             const int index = m_scroll + (y - list.y) / N::ROW_H;
-            if (index < static_cast<int>(m_count))
+            // Die Liste ist etwas höher als ihre gezeichneten Zeilen, ein Tipp in den Rest darf keine unsichtbare Zeile wählen.
+            if (index < static_cast<int>(m_count) && index < m_scroll + static_cast<int>(PageSize))
                 m_selected = index;
         }
     }
@@ -1412,7 +1412,6 @@ void SettingsMessageBox::setPending(const char *text)
 
 void SettingsMessageBox::draw(UiCanvas &c) const
 {
-    // Nativ für 1024x600, Originalwerte 800x480 in Klammern: Rand 25 (20), Rahmen 2 (1), Radius 5 (4), Titel +23 (+18), Trennlinie +60 (+48) mit 3 (2), Text +81 (+65), Tasten 56 (45) hoch mit 13 (10) Abstand
     if (!m_active)
         return;
     const auto &r = m_bounds;
@@ -1426,7 +1425,7 @@ void SettingsMessageBox::draw(UiCanvas &c) const
     c.fillRect(r.x + 25, r.y + 60, r.w - 50, 3, farbe(Rolle::GemDialogTrenner));
     c.loadFont(ComfortaaBold18);
     c.setTextColor(farbe(Rolle::GemDialogText), grund);
-    // Zeilenraster 28 (22): ComfortaaBold18 ist 24 hoch, daher 4 statt 2 Pixel Zusatzabstand
+    // Zeilenraster 28: ComfortaaBold18 ist 24 hoch, dazu 4 Pixel Zusatzabstand
     multiline(c, r.x + 25, r.y + 81, r.w - 50, m_message, 4);
     if (m_pending)
     {

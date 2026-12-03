@@ -178,7 +178,7 @@ namespace stringutils
     /**
      * @brief URL-Kodierung für HTTP-Parameter
      * @param in Eingabetext
-     * @param out Ausgabe-Buffer
+     * @param out Ausgabepuffer
      * @param outSize Größe des Ausgabepuffers
      * @details Codiert Sonderzeichen gemäß RFC 3986
      */
@@ -237,7 +237,7 @@ namespace stringutils
     }
 
     /**
-     * @brief Ersetzt UTF-8 Umlaute durch ASCII-Äquivalente
+     * @brief Ersetzt Umlaute und ß in UTF-8 durch ASCII-Schreibweisen
      * @param in Eingabetext (UTF-8)
      * @param out Ausgabepuffer (ASCII)
      * @param outsz Größe des Ausgabepuffers

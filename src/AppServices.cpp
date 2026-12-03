@@ -507,7 +507,7 @@ void AppServices::execute()
         {
             m_result.error = Error::Authentication;
         }
-        // Ausschalten verlangt wie im Original an Display und Webportal die aktuelle PIN.
+        // Ausschalten verlangt an Display und Webportal die aktuelle PIN.
         else if ((m_work.changedFields & Settings::PinLock) && m_config.pinLock && !candidate.pinLock && !validatePin(m_work.currentPin))
         {
             m_result.error = Error::Authentication;
@@ -521,7 +521,7 @@ void AppServices::execute()
         {
             m_result.error = Error::Storage;
         }
-        // Log-Schalter und PIN-Sperre schreiben wie im Original nur ihren eigenen Eintrag, der Sekundenzeiger ebenso. Alle anderen Aufträge schreiben den ganzen Datensatz.
+        // Log-Schalter und PIN-Sperre schreiben nur ihren eigenen Eintrag, der Sekundenzeiger ebenso. Alle anderen Aufträge schreiben den ganzen Datensatz.
         else if (m_result.changedFields == Settings::SerialLogs   ? !CrowPanelConfig::saveSerialLogs(candidate.serialLogs)
                  : m_result.changedFields == Settings::PinLock    ? !CrowPanelConfig::savePinLock(candidate.pinLock)
                  : m_result.changedFields == Settings::SecondHand ? !CrowPanelConfig::saveSecondHand(candidate.secondSweep)
@@ -572,6 +572,9 @@ void AppServices::execute()
                 timeval tv{value, 0};
                 if (settimeofday(&tv, nullptr) != 0)
                     m_result.error = Error::Service;
+                // Die DS1307 ist optional. Ohne sie ist das Stellen mit der Systemzeit erledigt.
+                else if (!m_rtc.status().available)
+                    LOG_INFO("Manuelle Systemzeit gesetzt, ohne DS1307.");
                 else if (!m_rtc.syncFromSystem())
                 {
                     m_result.error = Error::Storage;
@@ -594,8 +597,7 @@ void AppServices::execute()
             LOG_INFO("WLAN_SCAN START");
             const bool reconnect = WiFi.getAutoReconnect();
             WiFi.setAutoReconnect(false);
-            // Der C6 kann nach einem P4-Neustart noch einen früheren Verbindungsversuch fortsetzen.
-            // esp_wifi_scan_start lehnt währenddessen mit WIFI_STATE ab. Nur die Verbindung beenden, keine NVS-Daten löschen.
+            // Der C6 kann nach einem P4-Neustart noch einen früheren Verbindungsversuch fortsetzen. esp_wifi_scan_start lehnt währenddessen mit WIFI_STATE ab. Nur die Verbindung beenden, keine NVS-Daten löschen.
             const bool connected = WiFi.status() == WL_CONNECTED;
             if (!connected)
                 WiFi.disconnect(false, false);
@@ -661,8 +663,7 @@ void AppServices::execute()
         m_wifiBusy.store(false);
         if (m_cancel.load() == m_work.id)
             m_result.outcome = Settings::Outcome::Cancelled;
-        // Nach einem nicht erfolgreichen Test versucht Arduino weiter das Testnetz oder das WLAN bleibt getrennt, der Ablauf verbindet deshalb wieder die gespeicherten Profile.
-        // Kennung UINT32_MAX ist der USB-Test, dessen erfolgreiche Verbindung bis zum Neustart gelten soll.
+        // Nach einem nicht erfolgreichen Test versucht Arduino weiter das Testnetz oder das WLAN bleibt getrennt, der Ablauf verbindet deshalb wieder die gespeicherten Profile. Kennung UINT32_MAX ist der USB-Test, dessen erfolgreiche Verbindung bis zum Neustart gelten soll.
         if (m_work.type == Type::TestProfile)
             m_sequence.tested(m_result.error == Error::None && m_result.outcome == Settings::Outcome::Success, m_work.id == UINT32_MAX ? nullptr : m_work.profile.ssid);
     }
@@ -831,7 +832,7 @@ void AppServices::worker(void *context)
     s.m_retry.store(false);
     s.mount();
     s.applyTime();
-    // Wie im Original gleich beim Start, sobald die Zeitzone steht: die Ortszeit der RTC als Systemzeit. Ohne NTP führt die Schleife sie danach minütlich nach.
+    // Gleich beim Start, sobald die Zeitzone steht: die Ortszeit der RTC als Systemzeit. Ohne NTP führt die Schleife sie danach minütlich nach.
     if (s.m_rtc.restoreSystemTime())
         LOG_INFO("Systemzeit beim Start aus RTC übernommen.");
     s.m_rtcRefresh = millis();

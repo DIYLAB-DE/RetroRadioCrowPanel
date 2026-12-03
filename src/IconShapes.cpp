@@ -4,7 +4,6 @@
 #include <Arduino.h>
 #include <cmath>
 
-// Abstandszeichnung, Even-Odd-Flächen und RGB565-Mischung selektiv aus DIYLAB-DE/RetroRadio, ea4229a34fb39faaff23619092cf09cafb8c51cf, src/IconShapes.cpp. GPL-3.0, siehe referenz/RetroRadio-LICENSE.
 namespace
 {
     constexpr float FarAway = 1.0e9f; ///< Abstand für „keine Form in Reichweite“

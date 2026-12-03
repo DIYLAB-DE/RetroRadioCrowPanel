@@ -31,7 +31,7 @@
 #include "HostedMemory.h"
 #include <esp_ota_ops.h>
 #include <driver/temperature_sensor.h>
-// Die Firmware-Kennung kommt wie in RetroRadio über das Build-Flag FW_VERSION (scripts/fw_version.py).
+// Die Firmware-Kennung kommt über das Build-Flag FW_VERSION (scripts/fw_version.py).
 #ifndef FW_VERSION
 #define FW_VERSION "1.0"
 #endif
@@ -162,10 +162,10 @@ namespace
     Settings::Status s_settingsStatus;
     Screen s_screen = Screen::Home;
     Source s_source = Source::None;
-    bool s_ready = false, s_servicesReady = false, s_codecReady = false, s_listening = false, s_userMuted = false; ///< Start abgeschlossen, Dienste laufen, Codec vorbereitet, Ausgang freigegeben, vom Benutzer stumm
-    bool s_audioAvailable = false; ///< Audioworker beim Start bereit, nur dann gibt ein bestätigter Power-down den Codec wieder frei
-    CrowPanelBoard::HeadphoneDebounce s_headphone; ///< Entprellte Kopfhörer-Erkennung E1.P7, nur im UI-Task
-    bool s_btOutput = false; ///< Der Ton gehört dem Bluetooth-Kopfhörer (BtSender::headphone()): Lautsprecher und Buchse schweigen, der Codec bleibt heruntergefahren. Nur im UI-Task
+    bool s_ready = false, s_servicesReady = false, s_codecReady = false, s_listening = false, s_userMuted = false; ///< Start abgeschlossen, Dienste laufen, Tonausgang bereit (ohne Codec nur der Verstärker), Ausgang freigegeben, vom Benutzer stumm
+    bool s_audioAvailable = false; ///< Audioworker beim Start bereit, nur dann gilt der Tonausgang nach dem Ausschalten des Verstärkers wieder als bereit
+    CrowPanelBoard::HeadphoneDebounce s_headphone; ///< Entprellte Kopfhörer-Erkennung, ohne Buchse immer „kein Stecker“, nur im UI-Task
+    bool s_btOutput = false; ///< Der Ton gehört dem Bluetooth-Kopfhörer (BtSender::headphone()): die Lautsprecher schweigen, der Verstärker bleibt aus. Nur im UI-Task
     bool s_btVolumeKnown = false; ///< Der Kopfhörer hat seine Lautstärke gemeldet, erst dann regelt der Drehknopf ihn, nur im UI-Task
     uint8_t s_speakerVolume = AudioManager::DefaultVolume, s_speakerBeforeMute = 10; ///< Stellung und Rückkehrpegel des Drehknopfs für den Lautsprecher, gemerkt für die Dauer des Bluetooth-Tonwegs
     int16_t s_btLevel = -1; ///< Kopfhörerlautstärke 0..127 laut letztem Stand von s_btSender, -1 unbekannt
@@ -186,7 +186,7 @@ namespace
     uint32_t s_lastStatus = 0;
     uint32_t s_firmwareBytes = 0, s_flashBytes = 0, s_psramBytes = 0; ///< Unveränderliche Geräteangaben, einmalig vor der UI-Schleife ermitteln.
     Settings::BusScan s_i2cInternal = Settings::BusScan::NotChecked; ///< Ergebnis des einmaligen I2C-Startscans (Adressen 0x08..0x77)
-    char s_i2cInternalList[64] = {};
+    char s_i2cInternalList[128] = {};
     temperature_sensor_handle_t s_chipTemp = nullptr; ///< Interner Temperatursensor des P4, ab dem Start dauerhaft aktiv
     uint32_t s_restartAt = 0, s_wifiWaitingAt = 0;
     constexpr uint32_t ThemeRequestId = UINT32_MAX - 3; ///< Kennung des Speicherauftrags von \@thema, nach Erfolg folgt der Neustart
@@ -239,7 +239,7 @@ namespace
         }
     }
 
-    /** @brief Schaltet den Verstärker aus, fährt den Codec vor einem möglichen I2S-Taktwechsel herunter und macht Bluetooth-Kopfhörer, optischen Ausgang und UKW-Modulator des Pico stumm. @return Hardware bestätigt. */
+    /** @brief Schaltet den Verstärker vor einem möglichen I2S-Taktwechsel aus und macht Bluetooth-Kopfhörer, optischen Ausgang und UKW-Modulator des Pico stumm. @return Hardware bestätigt. */
     bool muteAudio()
     {
         s_listening = false;
@@ -248,7 +248,7 @@ namespace
         // Die PCM läuft bei Hardware-Stumm weiter. An Kopfhörer, optischem Ausgang und UKW-Modulator blendet deshalb der Pico aus.
         s_btSender.setMuted(true);
         const bool muted = CrowPanelBoard::powerDownRadioCodec();
-        // Ein bestätigter Power-down hebt einen früheren Codecfehler auf, sonst bliebe Audio bis zum Neustart gesperrt.
+        // Ein bestätigtes Ausschalten hebt einen früheren Fehler des Ausgangs auf, sonst bliebe Audio bis zum Neustart gesperrt.
         s_codecReady = s_audioAvailable && muted;
         if (!muted)
         {
@@ -286,7 +286,7 @@ namespace
         return s_audioSequence;
     }
 
-    /** @brief Initialisiert den Codec nach der I2S-Taktumstellung und öffnet den Ausgang für frisches PCM der aktuellen Quelle, mit Bluetooth-Kopfhörer bleibt der Codec heruntergefahren und nur der Pico blendet ein. Benutzer-Stumm bleibt erhalten. */
+    /** @brief Gibt den Verstärker frei, sobald AudioOutputSettlingMs lang frisches PCM der aktuellen Quelle anliegt. Mit Bluetooth-Kopfhörer bleibt er aus und nur der Pico blendet ein. Benutzer-Stumm bleibt erhalten. */
     void enableAudio()
     {
         if (s_listening)
@@ -306,7 +306,7 @@ namespace
         const uint32_t settledMs = now - s_audioReadyAt;
         if (settledMs < AudioOutputSettlingMs)
             return;
-        // Der PCM-Abgriff liegt vor dem ersten I2S-Schreiben. Ohne Blockieren erst Daten und Takte anlaufen lassen, dann den DAC neu starten.
+        // Der PCM-Abgriff liegt vor dem ersten I2S-Schreiben. Die Wartezeit lässt Daten und Takte ohne Blockieren anlaufen, erst danach wird der Verstärker freigegeben.
         if (s_btOutput)
             s_listening = true;
         else
@@ -318,13 +318,13 @@ namespace
             s_btSender.setMuted(false);
         }
         g_audioManager.setMuted(!s_listening);
-        // Der Power-down in stopAudio entscheidet, ob der Codec für den nächsten Start bereit bleibt.
+        // Das Ausschalten in stopAudio entscheidet, ob der Ausgang für den nächsten Start bereit bleibt.
         if (!s_listening)
             stopAudio();
         LOG_INFO_F("AUDIO_AUSGANG Aktiv=%u Pegel=%u/100 PCM-Wartezeit=%lu ms Bluetooth=%u", s_listening, s_volume, static_cast<unsigned long>(settledMs), s_btOutput);
     }
 
-    /** @brief Fragt die Kopfhörer-Erkennung zyklisch ab. Bei gestecktem Stecker bleibt der Lautsprecherverstärker aus und die Buchse bekommt Stereo. Stumm, Start und Ausgabe aus regelt weiter der Lautsprecherschutz. Gehört der Ton dem Bluetooth-Kopfhörer, bleiben Stereo und der ausgeschaltete Verstärker unabhängig vom Stecker. @param now millis(). */
+    /** @brief Fragt die Kopfhörer-Erkennung zyklisch ab. Das CrowPanel hat keine Buchse, CrowPanelBoard::readHeadphone meldet immer „kein Stecker“. Mit Stecker bliebe der Lautsprecherverstärker aus. Gehört der Ton dem Bluetooth-Kopfhörer, bleiben Stereo und der ausgeschaltete Verstärker unabhängig vom Stecker. @param now millis(). */
     void updateHeadphone(uint32_t now)
     {
         if (!s_headphone.due(now))
@@ -334,7 +334,7 @@ namespace
         if (!s_headphone.update(now, read, inserted))
             return;
         g_audioManager.setStereoOutput(CrowPanelBoard::StereoSpeakers || s_btOutput || s_headphone.inserted());
-        // Bei freigegebenem Ausgang nur den Verstärker nachführen. Scheitert das, fährt der Codec wie bei jedem Ausgabefehler herunter und enableAudio startet ihn passend neu.
+        // Bei freigegebenem Ausgang nur den Verstärker nachführen. Scheitert das, schaltet muteAudio den Ausgang ab und enableAudio gibt ihn passend neu frei.
         if (s_listening && !s_btOutput && !CrowPanelBoard::setSpeaker(!s_headphone.inserted()))
             muteAudio();
         LOG_INFO_F("KOPFHOERER Stecker=%u Ausgabe=%u", s_headphone.inserted(), s_listening);
@@ -536,7 +536,7 @@ namespace
         return true;
     }
 
-    /** @brief Setzt den Schlaf-/Aufweckübergang zentral für Display, Audio und PIN um. Ohne PIN-Sperre öffnet das Aufwecken wie im Original direkt den MainScreen. */
+    /** @brief Setzt den Schlaf-/Aufweckübergang zentral für Display, Audio und PIN um. Ohne PIN-Sperre öffnet das Aufwecken direkt den MainScreen. */
     void applyWindow(CrowPanelTimeWindow::Event event, uint32_t now, bool contactHeld = false)
     {
         if (event == CrowPanelTimeWindow::Event::None)
@@ -940,13 +940,13 @@ namespace
             if (result.type == T::Save || result.type == T::ResetDefaults)
             {
                 s_settings.completeSave(result.id, result.outcome == Settings::Outcome::Success, result.config, result.revision, result.error, false, result.profilesApplied);
-                // Der Log-Schalter schaltet wie im Original nur die Logausgabe, alle anderen Werte bleiben unverändert und werden nicht neu angewendet.
+                // Der Log-Schalter schaltet nur die Logausgabe, alle anderen Werte bleiben unverändert und werden nicht neu angewendet.
                 if (result.outcome == Settings::Outcome::Success && result.changedFields == Settings::SerialLogs)
                 {
                     s_config = result.config;
                     Logger::getInstance().setEnabled(s_config.serialLogs);
                 }
-                // Die PIN-Sperre wirkt wie im Original sofort: Ausgeschaltet gibt sie einen offenen Sperrbildschirm frei, eingeschaltet meldet sie alle Websitzungen ab, die Browser sperren dann.
+                // Die PIN-Sperre wirkt sofort: Ausgeschaltet gibt sie einen offenen Sperrbildschirm frei, eingeschaltet meldet sie alle Websitzungen ab, die Browser sperren dann.
                 else if (result.outcome == Settings::Outcome::Success && result.changedFields == Settings::PinLock)
                 {
                     s_config = result.config;
@@ -1299,7 +1299,7 @@ namespace
             s_web.complete(completedId, completedCode);
     }
 
-    /** @brief Fragt die Adressen 0x08..0x77 über Wire ab (wie der Startscan von RetroRadio) und listet die antwortenden kommagetrennt. Eine zu lange Liste endet mit ", ...". @param list Zielpuffer. @param size Größe des Zielpuffers. */
+    /** @brief Fragt die Adressen 0x08..0x77 über Wire ab und listet die antwortenden kommagetrennt. Eine zu lange Liste endet mit ", ...". @param list Zielpuffer. @param size Größe des Zielpuffers. */
     void scanI2cBus(char *list, size_t size)
     {
         list[0] = 0;
@@ -1319,7 +1319,7 @@ namespace
         }
     }
 
-    /** @brief Einmaliger I2C-Startscan. Das CrowPanel hat einen gemeinsamen Bus für Touch und die Stecker J11/J13, eine Port-A-Zeile gibt es nicht. Nur vor dem Start von Audio, Diensten und Touchschleife aufrufen, damit kein anderer Zugriff dazwischenkommt. */
+    /** @brief Einmaliger I2C-Startscan. Das CrowPanel hat einen gemeinsamen Bus für Touch und die Stecker J11/J13. Nur vor dem Start von Audio, Diensten und Touchschleife aufrufen, damit kein anderer Zugriff dazwischenkommt. */
     void scanI2cBuses()
     {
         scanI2cBus(s_i2cInternalList, sizeof(s_i2cInternalList));
@@ -1408,7 +1408,6 @@ namespace
         float chipTemp = 0.0f;
         status.chipTempValid = s_chipTemp && temperature_sensor_get_celsius(s_chipTemp, &chipTemp) == ESP_OK;
         status.chipTempC10 = status.chipTempValid ? static_cast<int16_t>(lroundf(chipTemp * 10.0f)) : 0;
-        status.ftpEnabled = s_ftpReady && s_ftp.enabled();
         stringutils::safeCopy(status.device, "Elecrow CrowPanel Advanced · ESP32-P4");
         stringutils::safeCopy(status.firmware, FW_VERSION);
         s_settings.setStatus(status);
@@ -1581,7 +1580,7 @@ namespace
                 s_home.invalidate();
             return;
         }
-        // Die Eckengeste sperrt wie im Original nur bei eingeschalteter PIN-Sperre.
+        // Die Eckengeste sperrt nur bei eingeschalteter PIN-Sperre.
         if (s_screen == Screen::Home && s_config.pinLock)
         {
             const bool wasTracking = s_corner.tracking();
@@ -1760,7 +1759,7 @@ namespace
             LOG_PLAIN_F("FTP_USB INVALID");
     }
 
-    /** @brief Verarbeitet eine USB-Zeile \@bt:...: test stößt den Leitungstest an (Ergebnis als Zeilen „BT TEST ...“), 5v:an und 5v:aus schalten die Bus-5-V bis zum nächsten Neustart, suche, verbinde:<Adresse>, trenne, vergiss, status und testton gehen als Befehl an den Pico (Antworten als Zeilen „BT PICO ...“). Jede andere Zeile ergibt BT_USB INVALID. */
+    /** @brief Verarbeitet eine USB-Zeile \@bt:...: test stößt den Leitungstest an (Ergebnis als Zeilen „BT TEST ...“), 5v:an und 5v:aus ergeben FEHLER, weil das CrowPanel keine schaltbaren 5 V hat, suche, verbinde:<Adresse>, trenne, vergiss, status und testton gehen als Befehl an den Pico (Antworten als Zeilen „BT PICO ...“). Jede andere Zeile ergibt BT_USB INVALID. */
     void receiveBt(const char *line)
     {
         const bool powerOn = strcmp(line, "@bt:5v:an") == 0;
@@ -2110,7 +2109,7 @@ void setup()
 #endif
     if (!s_shotPixels)
         LOG_ERROR("Screenshot: kein Aufnahmeplatz im PSRAM.");
-    // Bei laufenden Boottakten definiert herunterfahren. Der DAC bleibt aus, während der Decoder später I2S auf die Quellrate umstellt.
+    // Nach dem Start des Audioworkers den Verstärker ausdrücklich ausschalten. Er bleibt aus, während der Decoder I2S später auf die Quellrate umstellt.
     const bool audioStarted = g_audioManager.begin();
     g_audioManager.setStereoOutput(CrowPanelBoard::StereoSpeakers);
     const uint32_t audioStartedAt = millis();
@@ -2168,7 +2167,7 @@ void setup()
     s_webReady = s_servicesReady && s_web.begin(s_services, s_stations, s_shotPixels, s_ftpReady ? &s_ftp : nullptr);
     LOG_INFO_F("WEB Server=%u App=0x%lx Kapazitaet=%lu Bytes", s_webReady, static_cast<unsigned long>(s_appAddress), static_cast<unsigned long>(s_appCapacity));
     LOG_INFO_F("BT Sender=%s", s_btSender.begin() ? "bereit" : "FEHLER");
-    // Erst nach BtSender::begin(): BtUartRx ist dann Eingang mit Pull-down, und ein Pico am Programmieradapter fällt auf, bevor eine schaltbare 5-V-Versorgung gegen ihn arbeiten könnte. Er startet so auch erst nach WLAN, Karte und Audio.
+    // Schreibt nur die Logzeile, dass es keine schaltbaren 5 V für den Pico gibt.
     switchBusPower(true, "Start");
     s_home.show();
     if (s_config.pinLock)
@@ -2189,9 +2188,7 @@ void loop()
     }
     const uint32_t now = millis();
     const auto &touch = updateTouch();
-    // Solange ein Web-Screenshot überträgt, ruhen Zeichnen und Bedienung, die Anzeige steht still (in RetroRadio per setBlockGFX).
-    // Audio, Dienste und Webaufträge laufen weiter. Ein Kontakt von vor der Sperre wird abgebrochen,
-    // jeder Kontakt während der Sperre bis zum Loslassen übergangen.
+    // Solange ein Web-Screenshot überträgt, ruhen Zeichnen und Bedienung, die Anzeige steht still. Audio, Dienste und Webaufträge laufen weiter. Ein Kontakt von vor der Sperre wird abgebrochen, jeder Kontakt während der Sperre bis zum Loslassen übergangen.
     const bool gfxBlocked = s_web.shotBusy();
     if (s_touchSuppressed)
     {

@@ -40,9 +40,9 @@ enum class Rolle : uint8_t
     GemReglerNull, ///< Nulllinie der Klangschieber
     GemAugenRing, ///< Außenring des Magischen Auges (Radio, Einstellungsvorschau)
     GemStummSymbol, ///< Stummsymbol im Lautstärkeregler
-    GemHausSymbol, ///< Haus-Symbol für die Rückkehr ins Hauptmenü (Taste unten rechts, Sleep-Timer), im Original die Farbe der AUS-Taste des Hauptmenüs
+    GemHausSymbol, ///< Haus-Symbol für die Rückkehr ins Hauptmenü (Taste unten rechts, Sleep-Timer)
     // Uhren (Radio, SD-Player und Fußzeile der Einstellungen)
-    UhrTimerBogen, ///< Schlaftimer-Bogen der Uhren
+    UhrTimerBogen, ///< Schlaftimer-Bogen der Analoguhr und Restzeitbalken der Digitaluhr
     UhrTimerZahl, ///< Restzeitzahlen des Timers
     UhrAnalogMarken, ///< Stundenmarken der Analoguhr
     UhrAnalogZeiger, ///< Zeiger und Ziffern 12/3/6/9 der Analoguhr
@@ -242,8 +242,8 @@ enum ThemaMerkmal : uint8_t
 /** @brief Herkunft der Bilder eines Themas. */
 enum class Bildsatz : uint8_t
 {
-    Retro,        ///< Die heutigen Bilder unverändert
-    GrauLaufzeit, ///< Die heutigen Bilder, zur Laufzeit in Grau umgerechnet
+    Retro,        ///< Die Bilder in ihren eigenen Farben
+    GrauLaufzeit, ///< Dieselben Bilder, zur Laufzeit in Grau umgerechnet
     Bauzeit       ///< Eigene, zur Bauzeit erzeugte Bilder
 };
 
@@ -299,7 +299,7 @@ struct RollenWert
     uint16_t wert; ///< RGB565
 };
 
-/** @brief Retro-Werte aller Rollen mit Einzelwert: die Farben des Originals, jede Rolle einzeln, damit Retro pixelgleich bleibt. */
+/** @brief Werte aller Rollen mit Einzelwert im Thema Retro. */
 inline constexpr RollenWert RetroWerte[] = {
     {Rolle::GemGrund, 0x0000},
     {Rolle::GemFlaeche, 0x1082},
@@ -487,7 +487,7 @@ static_assert(vollstaendig(RetroWerte, sizeof(RetroWerte) / sizeof(RetroWerte[0]
 
 /** @brief Reihen der Tabellenrollen von Retro. */
 inline constexpr Farbtabellen RetroTabellen = {
-    // Vis.Regenbogen: zyklischer Verlauf aus RetroRadio ea4229a34fb39faaff23619092cf09cafb8c51cf, Gfx.cpp
+    // Vis.Regenbogen: zyklischer Verlauf
     {
         0xF800, 0xF820, 0xF840, 0xF860, 0xF880, 0xF8A0, 0xF8C0, 0xF8E0,
         0xF900, 0xF920, 0xF940, 0xF960, 0xF980, 0xF9A0, 0xF9C0, 0xF9E0,
@@ -513,11 +513,11 @@ inline constexpr Farbtabellen RetroTabellen = {
         0xF817, 0xF816, 0xF815, 0xF814, 0xF813, 0xF812, 0xF811, 0xF810,
         0xF80F, 0xF80E, 0xF80D, 0xF80C, 0xF80B, 0xF80A, 0xF809, 0xF808,
         0xF807, 0xF806, 0xF805, 0xF804, 0xF803, 0xF802, 0xF801, 0xF800},
-    // Vis.WasserfallSkala, Vis.AuroraKalt und Vis.AuroraWarm aus RetroRadio ea4229a34fb39faaff23619092cf09cafb8c51cf, Visualizer.cpp (COLOR_STOPS und LAYERS)
+    // Vis.WasserfallSkala, Vis.AuroraKalt und Vis.AuroraWarm
     {0x0000, 0x0010, 0x801F, 0xF800, 0xFFE0, 0xFFFF},
     {{22, 170, 136}, {22, 70, 162}, {112, 50, 145}},
     {{185, 92, 25}, {140, 45, 34}, {148, 76, 69}},
-    // SD.KassetteEtikettText, SD.KassetteBand und SD.KassetteBandKante aus der Kassettentabelle von RetroRadio ea4229a34fb39faaff23619092cf09cafb8c51cf, SDPlayer.cpp, in der Reihenfolge von SdCassetteGeometries: Auralux, Modutape, Sunbeam, Ember, Glasstone, Auralite, Lumotape, Aurion
+    // SD.KassetteEtikettText, SD.KassetteBand und SD.KassetteBandKante in der Reihenfolge von SdCassetteGeometries: Auralux, Modutape, Sunbeam, Ember, Glasstone, Auralite, Lumotape, Aurion
     {0x2124, 0x2124, 0x2124, 0x2124, 0x2965, 0x39E7, 0x2124, 0x2124},
     {0x3122, 0x3102, 0x5183, 0x3922, 0x3102, 0x1040, 0x3102, 0x3922},
     {0x4163, 0x3943, 0x69C3, 0x4963, 0x4143, 0x28E2, 0x3943, 0x4963},
@@ -583,7 +583,7 @@ struct ModernGrundfarbe
     ModernGruppe gruppe; ///< Gruppe im Webportal
 };
 
-/** @brief Grundpalette von Modern in der Reihenfolge von ModernFarbe: neutrale schwarze Grundflächen, bläulich graphitfarbene Ebenen und kräftige Akzente. Die Vorgaben sind die Entwurfsfarben. */
+/** @brief Grundpalette von Modern in der Reihenfolge von ModernFarbe: neutrale schwarze Grundflächen, bläulich graphitfarbene Ebenen und kräftige Akzente. */
 inline constexpr ModernGrundfarbe ModernGrundfarben[ModernFarbenAnzahl] = {
     {"Grund", 0x000000, ModernGruppe::Fest},          // gleich Retro, weil Sperrbildschirmlogo, „made in germany“ und Stummsymbol Schwarz als Grund tragen
     {"Flaeche", 0x101010, ModernGruppe::Fest},        // gleich Retro, weil logo_113, Kassettenecken und Coverränder 0x1082 als Grund tragen

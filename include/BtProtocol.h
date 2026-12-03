@@ -543,7 +543,7 @@ namespace BtProtocol
     }
 
     /**
-     * @brief Wertet eine Zeile des Pico streng nach Protokoll aus (bt-sender/README.md).
+     * @brief Wertet eine Zeile des Pico streng nach Protokoll aus, die zulässigen Zeilen stehen bei Reply.
      * @param line Zeile ohne Zeilenende, wie LineReader sie liefert
      * @param message Ergebnis, nur bei true gültig
      * @return false bei jeder unbekannten oder fehlerhaften Zeile

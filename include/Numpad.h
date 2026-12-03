@@ -17,7 +17,7 @@
  *   Rechte Spalte (doppelte Höhe):               BS (Zeilen 0+1), C (Zeilen 2+3)
  *
  * Tastenhöhe (TARGET_BTN_H):
- *   Die normale Tastenhöhe beträgt 34 Pixel (Original 27), vier Zeilen einschließlich dreier Lücken benötigen REQUIRED_H Pixel.
+ *   Die normale Tastenhöhe beträgt 34 Pixel, vier Zeilen einschließlich dreier Lücken benötigen REQUIRED_H Pixel.
  *
  * Koordinatensystem:
  *   computeLayout() erhält die Breite und einen Y-Start relativ zum Inhalt. draw() addiert originX/originY, hitTest() erwartet Koordinaten relativ zu diesem Ursprung.
@@ -38,7 +38,7 @@ public:
     /** @brief Anzahl Tastenspalten im Grid. */
     static constexpr int PAD_COLS = 4;
 
-    /** @brief Abstand zwischen zwei Tasten in Pixeln (Original in SettingsLayout::Security). */
+    /** @brief Abstand zwischen zwei Tasten in Pixeln. */
     static constexpr int BTN_GAP = SettingsLayout::Security::PAD_GAP;
 
     /** @brief Höhe einer normalen Taste in Pixeln. */

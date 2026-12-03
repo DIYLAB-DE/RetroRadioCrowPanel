@@ -1,6 +1,5 @@
 #ifndef SETTINGS_H
 #define SETTINGS_H
-#include "Keyboard.h"
 #include "WifiList.h"
 #include "MessageBox.h"
 #include "UiCanvas.h"
@@ -131,9 +130,9 @@ public:
         bool ukwEnabled = false;                                                                 ///< UKW-Sender des Pico an
         uint32_t ukwKhz = UkwDefaultKhz;                                                         ///< Seine Frequenz in kHz
         uint8_t ukwPower = 0;                                                                    ///< Seine Leistungsstufe 0..UkwMaxPower
-        bool serialLogs = false;                                                                 ///< Serielle Logs über USB, ab Werk aus wie im Original. Antworten auf USB-Befehle kommen immer
-        bool pinLock = true;                                                                     ///< Gemeinsame PIN-Sperre für Display und Webportal, ab Werk ein wie im Original. Ausschalten verlangt die aktuelle PIN
-        bool secondSweep = true;                                                                 ///< Sekundenzeiger im MainScreen schleichend, ab Werk ein. Aus: Sekundenschritte, wie sie das Original zeigt
+        bool serialLogs = false;                                                                 ///< Serielle Logs über USB, ab Werk aus. Antworten auf USB-Befehle kommen immer
+        bool pinLock = true;                                                                     ///< Gemeinsame PIN-Sperre für Display und Webportal, ab Werk ein. Ausschalten verlangt die aktuelle PIN
+        bool secondSweep = true;                                                                 ///< Sekundenzeiger im MainScreen schleichend, ab Werk ein. Aus: Sekundenschritte
     };
 
     /** @brief Klangwerte getrennt vom binären Konfigurationscontainer. */
@@ -153,7 +152,7 @@ public:
         bool sound = false, appearance = false, restart = false, mute = false, screen = false;  ///< Klang, Anzeige, Neustart, Stumm, Bildschirm
         bool theme = false;                                                                     ///< Thema
         bool ukw = false;                                                                       ///< UKW-Sender
-        uint8_t maxVolume = 100;                                                                 ///< Obergrenze der Lautstärke
+        uint8_t maxVolume = 100;                                                                ///< Obergrenze der Lautstärke
     };
 
     /** @brief Lokales Datum mit Uhrzeit ohne Sekunden. */
@@ -185,10 +184,9 @@ public:
         char device[64] = {}, firmware[64] = {}, connectedSsid[33] = {}, mac[18] = {};                                           ///< Gerätename, Firmwareversion, verbundenes Netzwerk, MAC-Adresse als Text
         uint32_t uptimeSeconds = 0, flashBytes = 0, psramBytes = 0;                                                              ///< Laufzeit in s, Größe von Flash und PSRAM in Bytes
         BusScan i2cInternal = BusScan::NotChecked;                                                                               ///< Startscan des einzigen I2C-Busses (Touch, J11, J13)
-        char i2cInternalList[64] = {};                                                                                           ///< Antwortende Adressen, kommagetrennt
+        char i2cInternalList[128] = {};                                                                                          ///< Antwortende Adressen, durch „, “ getrennt, bis zu 20
         bool chipTempValid = false;                                                                                              ///< Interner Temperatursensor des ESP32-P4 gelesen
         int16_t chipTempC10 = 0;                                                                                                 ///< Chiptemperatur in Zehntel Grad Celsius
-        bool ftpEnabled = false;                                                                                                 ///< FTP-Dienst eingeschaltet, der Schalter gilt nur im RAM
     };
 
     /** @brief Kopierbarer zentraler Auftrag, nur typzugehörige Felder verwenden und Geheimnisse danach löschen. */
@@ -286,7 +284,7 @@ private:
         Networks,   ///< Liste der gefundenen Netzwerke
         Message,    ///< Meldung oder Rückfrage
         Picker,     ///< Auswahlliste mit Wischen
-        Progress    ///< Fortschritt des Verbindungstests
+        Progress    ///< Fortschritt des WLAN-Verbindungstests oder der Bluetooth-Verbindung
     };
     /** @brief Feld, für das die Tastatur geöffnet ist. Die PIN läuft über den Nummernblock. */
     enum class Edit : uint8_t
@@ -353,10 +351,10 @@ private:
     char m_levelText[12] = {};                      ///< Zuletzt gezeichneter Text der Pegelanzeige
     lgfx::LGFX_Device *m_display = nullptr;         ///< Ziel der Übertragung, von begin() übernommen
     SettingsMessageBox m_message;                   ///< Meldungs- und Rückfragedialog
-    SettingsProgressBox m_progress;                 ///< Fortschrittsdialog des Verbindungstests
-    uint32_t m_now = 0, m_operationStart = 0;       ///< Letzte Zeit aus update() in ms, Beginn des laufenden Verbindungstests
+    SettingsProgressBox m_progress;                 ///< Fortschrittsdialog des WLAN-Verbindungstests und der Bluetooth-Verbindung
+    uint32_t m_now = 0, m_operationStart = 0;       ///< Letzte Zeit aus update() in ms, Beginn des laufenden Verbindungstests oder -versuchs
     SettingsKeyboard m_keyboard;                    ///< Tastatur für Texteingaben
-    SettingsWifiList m_networks;                    ///< Liste der gefundenen Netzwerke
+    SettingsWifiList m_networks;                    ///< Liste der gefundenen Netzwerke oder Bluetooth-Geräte
     SettingsUi::Contact m_contact;                  ///< Kontaktverfolgung der Seite
     Hit m_hits[HitCount] = {};                      ///< Touchziele des aktuellen Bildes, später registrierte haben Vorrang
     size_t m_hitCount = 0, m_panelHitCount = 0;     ///< Belegte Ziele, Zahl der Ziele ohne Dialog und Fußzeile
@@ -489,7 +487,7 @@ private:
     void failBtSearch(SettingsKey key);
     /** @brief Füllt die Geräteliste mit den Treffern der beendeten Suche: Name, ohne Namen die Adresse, und Signalstärke. */
     void showBtHits();
-    /** @brief Fordert die Verbindung mit address an und zeigt den Fortschritt wie beim WLAN-Test. */
+    /** @brief Fordert die Verbindung mit address an und zeigt den Fortschrittsdialog. */
     void connectBt(const char *address);
     /** @brief Beendet den Verbindungsauftrag mit einer Meldung. @param reason Grund bei Misserfolg, sonst ungenutzt. */
     void finishBtConnect(bool success, const char *reason = "");
@@ -509,9 +507,9 @@ private:
     void ukwStatusText(char *text, size_t size) const;
     /** @brief Schreibt die Frequenz khz als „87,5 MHz“ bzw. „87.5 MHz“ nach Sprache. */
     void formatMhz(char *text, size_t size, uint32_t khz) const;
-    /** @brief Öffnet einen paginierten Auswahltyp. */
+    /** @brief Öffnet eine Auswahlliste am gewählten Eintrag. */
     void openPicker(Picker picker);
-    /** @brief Liefert Anzahl und Beschriftung eines Auswahltyps. */
+    /** @brief Liefert die Zahl der Einträge der offenen Auswahlliste. */
     size_t pickerCount() const;
     /** @brief Zeichnet die Auswahl, ohne full nur die Listenzeilen. */
     void drawPicker(bool full);
@@ -530,7 +528,7 @@ private:
         return settingsUiText(key, m_language);
     }
 
-    /** @brief Registriert eine logische Trefferfläche, ohne es neu zu zeichnen. */
+    /** @brief Registriert eine logische Trefferfläche, ohne etwas zu zeichnen. */
     void target(Rect rect, int action, bool enabled = true, bool work = true);
     /** @brief Zeichnet Rahmen, Text und Druckzustand einer Schaltfläche auf dem gewählten Sprite. */
     void drawButton(UiCanvas &canvas, Rect rect, const char *label, bool enabled = true, bool pressed = false, bool selected = false);
@@ -544,7 +542,7 @@ private:
     Rect hostnameFieldRect() const;
     /** @brief Liefert die Bluetooth-Taste idx (0 suchen, 1 test, 2 vergessen) in ihrer Spalte des WLAN-Tastenrasters unter der Gerätezeile. */
     Rect btActionRect(int idx) const;
-    /** @brief Liefert Minus- oder Plustaste der UKW-Zeile row (0 Frequenz, 1 Leistung), rechtsbündig wie auf der Klangseite. */
+    /** @brief Liefert Minus- oder Plustaste der UKW-Zeile row (0 Frequenz, 1 Leistung), rechtsbündig. */
     Rect ukwStepRect(int row, bool plus) const;
     /** @brief Liefert das Wertefeld der UKW-Zeile row zwischen den Tasten, in Zeile 0 öffnet ein Tipp die Tastatur. */
     Rect ukwValueRect(int row) const;
@@ -578,7 +576,7 @@ private:
     Rect appearanceTileRect(int index) const;
     /** @brief Liefert das Segment index von count Segmenten einer Wahlzeile. @param row Obere Kante der Zeile relativ zum Inhalt. */
     Rect appearanceSegmentRect(int row, int index, int count) const;
-    /** @brief Zeichnet WLANprofil und Schaltflächen aus dem lokalen Konfigurationsentwurf. */
+    /** @brief Zeichnet die Zeile des WLAN-Profils idx samt Schalter aus dem lokalen Entwurf. */
     void drawWifiRow(UiCanvas *spr, int idx, const Rect &r, bool selected);
     /**
      * @brief Zeichnet eine Zeile im Stil eines WLAN-Profils: Grund, bei selected Akzentstreifen, Zustandspunkt, Name, Zustand und Schalter.
@@ -587,7 +585,7 @@ private:
      * @param on Stellung des Schalters
      */
     void drawProfileRow(UiCanvas *spr, const Rect &r, bool selected, const char *name, bool named, const char *status, uint16_t statusColor, bool on);
-    /** @brief Zeichnet ein Feld mit Rahmen, gedämpfter Beschriftung und darunter dem Wert wie das Netzwerknamenfeld. */
+    /** @brief Zeichnet ein Feld mit Rahmen, gedämpfter Beschriftung und darunter dem Wert. */
     void drawLabelField(UiCanvas *spr, const Rect &r, const char *label, const char *value);
     /** @brief Zeichnet einen Umschalter mit Statusfarbe im Rechteck r. @param background Farbe unter dem Umschalter. */
     void drawToggle(UiCanvas *spr, const Rect &r, bool on, uint16_t background);
@@ -619,7 +617,7 @@ private:
     void drawPanelAppearance(UiCanvas *spr);
     /** @brief Zeichnet die Infoseite. */
     void drawPanelInfo(UiCanvas *spr);
-    /** @brief Zeichnet die Bildschirmseite mit Helligkeit und Ausrichtung im Stil der Klang- und Anzeige-Seite. */
+    /** @brief Zeichnet die Bildschirmseite mit Helligkeit und Ausrichtung. */
     void drawPanelScreen(UiCanvas *spr);
     /** @brief Liefert die Minus- oder Plustaste der Helligkeit. */
     Rect screenStepRect(bool plus) const;
@@ -633,9 +631,9 @@ private:
     void drawAppearanceEyeTiles(UiCanvas *spr);
     /** @brief Zeichnet eine Wahlzeile mit Beschriftung und count Segmenten. @param y Obere Kante relativ zum Inhalt. @param values Segmenttexte. @param selected Gewähltes Segment oder -1. */
     void drawAppearanceSegments(UiCanvas *spr, int y, SettingsTextKey key, const char *const *values, int count, int selected);
-    /** @brief Liefert den Textschlüssel für den Zustand eines WLANprofils. */
+    /** @brief Liefert den Textschlüssel für den Zustand eines WLAN-Profils. */
     SettingsTextKey wifiStatusKey(int index) const;
-    /** @brief Liefert die Farbe für den Zustand eines WLANprofils. */
+    /** @brief Liefert die Farbe für den Zustand eines WLAN-Profils. */
     uint16_t wifiStatusColor(int index) const;
     /** @brief Liefert den Textschlüssel für den Zustand der Bluetooth-Gerätezeile. */
     SettingsTextKey btStatusKey() const;
@@ -672,7 +670,7 @@ private:
     void resetPinEntry();
     /** @brief Verarbeitet eine Taste des Nummernblocks. @param key Ziffer, 'B' löscht die letzte Stelle, 'C' verwirft die Eingabe. Die vierte Ziffer schließt die erste Eingabe ab, die Wiederholung bestätigt oder verwirft sie. Wartet die Seite auf die PIN zum Ausschalten der Sperre, gibt die vierte Ziffer den Speicherauftrag. */
     void handlePinKey(char key);
-    /** @brief Speichert die PIN-Sperre sofort ohne „speichern“, wie der Log-Schalter nur ihren eigenen Eintrag. @param enabled Gewünschter Zustand. Zum Ausschalten trägt m_pinEntry die aktuelle PIN. Kommt kein Auftrag zustande, bleibt der gespeicherte Zustand stehen. */
+    /** @brief Speichert die PIN-Sperre sofort ohne „speichern“ und nur in ihrem eigenen Eintrag. @param enabled Gewünschter Zustand. Zum Ausschalten trägt m_pinEntry die aktuelle PIN. Kommt kein Auftrag zustande, bleibt der gespeicherte Zustand stehen. */
     void changePinLock(bool enabled);
     /** @brief Begrenzt den manuellen Tag auf die Länge des gewählten Monats. */
     void clampManualDay();

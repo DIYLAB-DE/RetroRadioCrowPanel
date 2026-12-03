@@ -1,21 +1,13 @@
 #include "Strings_settings.h"
 
-// Texte und Zeitzonen selektiv aus DIYLAB-DE/RetroRadio,
-// ea4229a34fb39faaff23619092cf09cafb8c51cf, Settings.cpp/Strings_settings.cpp.
-// Die Status- und Fehlertexte für den zentralen Dienstvertrag (AppServices) stammen nicht aus RetroRadio.
-// Projektlizenz: referenz/RetroRadio-LICENSE (GPL-3.0).
 namespace
 {
     /** @brief Texte in der Reihenfolge von SettingsKey. Spalte 0 Deutsch, Spalte 1 Englisch. */
     const char *const Texts[][2] = {
         {"Sprache", "Language"},
         {"Startseite", "Home"},
-        {"Abbrechen", "Cancel"},
-        {"Übernehmen", "Apply"},
         {"Löschen", "Delete"},
         {"OK", "OK"},
-        {"Weiter", "Next"},
-        {"Zurück", "Previous"},
         {"Nicht verfügbar", "Unavailable"},
         {"Änderungen vorgemerkt", "Changes pending"},
         {"Keine Änderungen", "No changes"},
@@ -35,24 +27,13 @@ namespace
         {"Dienst ist noch nicht verfügbar.", "Service is not available yet."},
         {"Passwort", "Password"},
         {"Netzwerkname", "Hostname"},
-        {"WLAN wählen", "Select Wi-Fi"},
         {"Netze werden gesucht ...", "Searching networks ..."},
-        {"Keine Netze gefunden", "No networks found"},
-        {"Weitere Netze vorhanden, Suche eingrenzen.", "More networks exist. Narrow the search."},
-        {"verschlüsselt", "encrypted"},
-        {"offen", "open"},
-        {"Manuell", "Manual"},
-        {"Neu suchen", "Rescan"},
         {"Dieses Profil zum Löschen vormerken?", "Mark this profile for deletion?"},
         {"Verbindung und IP-Adresse bestätigt.", "Connection and IP address confirmed."},
         {"Leer für offenes Netz, sonst 8-63 ASCII-Zeichen oder 64 Hex-Zeichen.", "Empty for open network, otherwise 8-63 ASCII or 64 hex characters."},
         {"1-32 Buchstaben/Ziffern/Bindestriche, kein Bindestrich am Rand.", "1-32 letters/digits/hyphens, no leading or trailing hyphen."},
         {"SSID: 1-32 Bytes, gültiges UTF-8.", "SSID: 1-32 bytes, valid UTF-8."},
         {"Servername oder IPv4-Adresse mit höchstens 63 Zeichen.", "Server name or IPv4 address, at most 63 characters."},
-        {"Anzeigen", "Show"},
-        {"Verbergen", "Hide"},
-        {"Leerzeichen", "Space"},
-        {"Eingabegrenze erreicht", "Input limit reached"},
         {"Änderungen erst mit Übernehmen bestätigen.", "Confirm edits with Apply."},
         {"Zeitserver", "Time server"},
         {"Zeit setzen", "Set time"},

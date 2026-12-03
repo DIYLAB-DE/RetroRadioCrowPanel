@@ -19,7 +19,7 @@ public:
         uint8_t depth;  ///< Ebene unter dem gewählten Ordner
     };
 
-    /** @brief Lesezugriff auf Kartenordner. Der Dienstworker bindet die Karte an, Tests ein Modell. Es ist höchstens ein Ordner gleichzeitig offen. */
+    /** @brief Lesezugriff auf Kartenordner. Der Dienstworker bindet die Karte an, die Schnittstelle hält SdFileScan frei von FATFS. Es ist höchstens ein Ordner gleichzeitig offen. */
     class Directory
     {
     public:

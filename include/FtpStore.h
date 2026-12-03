@@ -11,7 +11,7 @@ public:
     using Status = FtpProtocol::Status;
     using Entry = FtpProtocol::Entry;
 
-    /** @brief Liest einen Ordner. Im Gerät über FATFS mit Größe, Zeit und Attributen in einem Durchgang, in Tests auf dem Rechner über opendir. */
+    /** @brief Liest einen Ordner. Im Gerät ist das FatDirectory über FATFS mit Größe, Zeit und Attributen in einem Durchgang, die Schnittstelle hält FtpStore frei von FATFS. */
     class Directory
     {
     public:
@@ -58,7 +58,7 @@ private:
     const char *m_prefix;          ///< Namensanfang der Staging- und Sicherungsdateien
     int m_read = -1, m_write = -1; ///< Offene Datei zum Lesen und Stagingdatei, -1 ohne
     char m_staging[FullCapacity]{}; ///< Vollständiger Pfad der Stagingdatei, leer ohne
-    char m_target[FullCapacity]{};  ///< Vollständiger Zielpfad des Uploads
+    char m_target[FullCapacity]{}; ///< Vollständiger Zielpfad des Uploads
     bool m_listing = false;        ///< Ein Ordner ist zum Auflisten offen
     char m_listPath[FtpProtocol::MaxPath + 1]{}; ///< Kartenpfad des offenen Ordners
     uint32_t m_skipped = 0;        ///< Übersprungene Einträge des offenen Ordners
@@ -87,7 +87,7 @@ private:
     void write(Job &job);
     /** @brief Schließt die Stagingdatei und legt das Ziel an oder ersetzt es. */
     void commit(Job &job);
-    /** @brief Benennt um, ohne ein vorhandenes Ziel zu überschreiben. Ein Ordner kann nicht in sich selbst verschoben werden. */
+    /** @brief Benennt um, ohne ein vorhandenes Ziel zu überschreiben. Ein Ordner kann nicht in sich selbst verschoben werden. FATFS prüft das nicht, der Ordner wäre danach samt Inhalt unerreichbar. Verglichen wird ohne Groß- und Kleinschreibung, nur ASCII. */
     void rename(Job &job);
     /** @brief Löscht einen leeren Ordner. @param withHidden Enthält der Ordner nur versteckte Einträge nach SystemEntries::hidden, beginnt das Löschen samt Inhalt mit More (RmdirHidden). Sonst Denied. */
     void rmdir(Job &job, bool withHidden);

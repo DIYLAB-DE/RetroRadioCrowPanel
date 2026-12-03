@@ -101,7 +101,7 @@ void AppServices::executeWebFile()
             return;
         if (job.kind == K::List)
         {
-            // Wie im FTP-Dienst über FATFS: ohne Einträge nach SystemEntries::hidden, zu lange Pfade und ungültige Namen werden gezählt.
+            // Ohne Einträge nach SystemEntries::hidden, zu lange Pfade und ungültige Namen werden gezählt.
             struct Sink
             {
                 SdFileEntry *entries; ///< Ziel, FileExplorer::MaxEntries Plätze

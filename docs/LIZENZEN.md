@@ -2,6 +2,18 @@
 
 Der RetroRadioCrowPanel-Quellcode steht wie RetroRadio unter der **GNU GPL Version 3**, siehe [vollständigen Lizenztext](../LICENSE). Große Teile des Anwendungscodes stammen aus [RetroRadio](https://github.com/DIYLAB-DE/RetroRadio). Enthaltene Fremdanteile behalten ihre Urhebervermerke und ihre jeweiligen Lizenzen.
 
+## Herkunft des Anwendungscodes
+
+Die Herkunft steht zentral hier. Die Kommentare im Quellcode beschreiben den vorhandenen Code. Urheber- und Lizenzvermerke fremder Quellen stehen weiter in den betroffenen Dateien.
+
+| Bereich | Grundlage |
+| --- | --- |
+| Radio, Hauptmenü, Sperrbildschirm, Einstellungen und Zeichenfunktionen | DIYLAB-DE/RetroRadio, Stand `ea4229a34fb39faaff23619092cf09cafb8c51cf`, angepasst an 1024 x 600 Pixel und die Hardware des CrowPanel. Dazu gehören Zeichenwege, Tasten, Dialoge, Tastatur, WLAN-Liste, Symbolkonturen und Farbtabellen |
+| SD-Player und Dateiauswahl | Bedienung, Wickelmodell, Darstellung und Filter für Systemdateien aus demselben Stand. Dateizugriffe, zentrale Dienste und Audioanbindung sind für dieses Gerät angepasst |
+| Sprache und Texte | Texte für Radio, Einstellungen, Kalender und Dateidialog aus demselben Stand, Texte der PIN-Sperre aus einem späteren Stand. Status- und Fehlermeldungen der Dienste sind eigene Ergänzungen |
+| DS1307 und Radiowerte | Zugriff auf die Uhr und Grundbelegung ihres Speichers (Bytes 0 bis 16) aus RetroRadio, Stand `23bf539`, erweitert um vier weitere Visualisierungsstile |
+| Kassetten, Cover-Platzhalter und Anzeigen | Motive, Geometrie und Zeichenansätze aus RetroRadio, neu berechnet für die größere Darstellung |
+
 ## Quellcode und Bibliotheken
 
 | Bestandteil | Herkunft und Lizenz | Beilage |
@@ -13,7 +25,7 @@ Der RetroRadioCrowPanel-Quellcode steht wie RetroRadio unter der **GNU GPL Versi
 | AAC-Decoder in audio-lite | libfaad2, M. Bakker/Nero AG, GPL-2.0-or-later laut Dateiköpfen | [GPLv2](lizenzen/GPL-2.txt), Urhebervermerke unter `src/aac_decoder/` der Bibliothek |
 | Vorbis-Decoder in audio-lite | Xiph.Org Foundation, Dateikopf nennt Copyright 1994-2007 und BSD-Bedingungen | [Xiph-Lizenztext](lizenzen/Xiph-Vorbis-COPYING.txt), ursprüngliche Vermerke im Decoder |
 | KISS FFT | Mark Borgerding, Copyright 2003-2010, BSD-3-Clause | [COPYING](../lib/kissfft/COPYING), [BSD-Bedingungen](../lib/kissfft/LICENSES/BSD-3-Clause) |
-| Button-Klasse `UiButton` | Erweiterte Fassung von LGFX_Button aus LovyanGFX, über RetroRadio übernommen, Herkunftsvermerke in den Dateiköpfen | [Lizenzbeilage](../referenz/RetroRadio-Button-LICENSE.txt) |
+| Button-Klasse `UiButton`, daraus abgeleitet Zeichnen und Trefferfläche der Tasten im Hauptmenü (`src/MainScreen.cpp`) | Erweiterte Fassung von LGFX_Button aus LovyanGFX, über RetroRadio übernommen, Herkunftsvermerke in den Dateiköpfen | [Lizenzbeilage](../referenz/RetroRadio-Button-LICENSE.txt) |
 | Startfolge des Panels EK79007 in `CrowPanelLgfx` | Befehlsfolge aus Espressifs `esp_lcd_ek79007` 2.0.2 aus [esp-iot-solution](https://github.com/espressif/esp-iot-solution), Apache-2.0 | [Apache-2.0](lizenzen/Apache-2.0.txt) |
 | M5GFX 0.2.33 | M5Stack, MIT, nur für Sprites, VLW-Schriften und DSI-Ausgabe. M5GFX enthält Teile von LovyanGFX, darunter Bitmapschriften wie DejaVu | Wird von PlatformIO mit den Lizenztexten der Bibliothek geladen |
 | Arduino-ESP32 3.3.7 | Espressif und Mitwirkende, LGPL-2.1-or-later, weitere Bestandteile mit eigenen Vermerken | [LGPL-2.1](lizenzen/LGPL-2.1.txt), [Arduino-ESP32](https://github.com/espressif/arduino-esp32) |

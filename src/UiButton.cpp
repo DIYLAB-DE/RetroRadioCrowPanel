@@ -55,7 +55,7 @@ namespace
     /**
      * @brief Bestimmt, um wie viel die Beschriftung tiefer gehört als die Ausrichtung auf die Mitte sie setzt
      *
-     * LovyanGFX legt bei senkrechter Mitte den Schriftkasten mittig, also Oberlänge und Unterlänge über alle Zeichen der Schrift. Das Auge misst dagegen am Versalband. Bei League Gothic stammt die Unterlänge von 9 aus den Zeichen senkrechter Strich und geschweifte Klammer, die in keiner Beschriftung vorkommen. Ohne Ausgleich säße jede Beschriftung zwei Bildpunkte zu hoch.
+     * LovyanGFX legt bei senkrechter Mitte den Schriftkasten mittig, also Oberlänge und Unterlänge über alle Zeichen der Schrift. Das Auge misst dagegen am Versalband. Bei LeagueGothicCond43 stammt die Unterlänge von 11 aus den Zeichen senkrechter Strich und geschweifte Klammer, die in keiner Beschriftung vorkommen. Ohne Ausgleich säße jede Beschriftung zwei Bildpunkte zu hoch.
      */
     int16_t vlwMiddleShift(const uint8_t *font)
     {
@@ -138,9 +138,6 @@ void UiButton::setLabelText(const char *label)
     stringutils::safeCopy(m_label, label);
 }
 
-/**
- * @brief Gibt den UiButton-Text zurück
- */
 char *UiButton::getLabelText()
 {
     return m_label;
@@ -504,7 +501,7 @@ void UiButton::drawResetSymbol(int16_t x, int16_t y, int16_t size, uint16_t colo
 
 void UiButton::drawOpenFolderSymbol(int16_t x, int16_t y, int16_t size, uint16_t color)
 {
-    // Die Phosphor-Ecken mit Radius 8 laufen wie beim Haus spitz aus, die Ecken liegen auf den verlängerten Kanten.
+    // Die Phosphor-Ecken mit Radius 8 laufen spitz aus, die Ecken liegen auf den verlängerten Kanten.
     static constexpr float BACK[][2] = {{-12.0f, 10.0f}, {-12.0f, -9.0f}, {-4.0f, -9.0f}, {0.0f, -6.0f}, {10.0f, -6.0f}, {10.0f, -1.5f}}; ///< Rückwand mit Reiter
     static constexpr float FRONT[][2] = {{-12.0f, 10.0f}, {-8.0f, -1.5f}, {14.41f, -1.5f}, {10.39f, 10.0f}};                              ///< Aufgeklappte Vorderseite
     drawPhosphorPath(BACK, sizeof(BACK) / sizeof(BACK[0]), false, x, y, size, color);
@@ -513,7 +510,7 @@ void UiButton::drawOpenFolderSymbol(int16_t x, int16_t y, int16_t size, uint16_t
 
 void UiButton::drawTrashSymbol(int16_t x, int16_t y, int16_t size, uint16_t color)
 {
-    // Die Phosphor-Ecken mit Radius 8 und 16 laufen wie beim Haus spitz aus.
+    // Die Phosphor-Ecken mit Radius 8 und 16 laufen spitz aus.
     static constexpr float LID[][2] = {{11.0f, -8.5f}, {-11.0f, -8.5f}};                               ///< Deckelkante
     static constexpr float BODY[][2] = {{9.0f, -8.5f}, {9.0f, 11.0f}, {-9.0f, 11.0f}, {-9.0f, -8.5f}};   ///< Eimer
     static constexpr float HANDLE[][2] = {{5.0f, -8.5f}, {5.0f, -13.5f}, {-5.0f, -13.5f}, {-5.0f, -8.5f}}; ///< Griff
@@ -527,7 +524,7 @@ void UiButton::drawTrashSymbol(int16_t x, int16_t y, int16_t size, uint16_t colo
 
 void UiButton::drawPhosphorPath(const float (*points)[2], size_t count, bool closed, int16_t x, int16_t y, int16_t size, uint16_t color)
 {
-    constexpr float GRID_SIZE = 32.0f;     ///< Bezugsgröße der Kontur in Pixeln wie beim Haus
+    constexpr float GRID_SIZE = 32.0f;     ///< Bezugsgröße der Kontur in Pixeln
     constexpr float STROKE_RADIUS = 1.5f; ///< Halbe Strichbreite im Bezugsraster, Phosphor Bold zeichnet 24 von 256
     if (count < 2)
         return;
@@ -940,7 +937,6 @@ void UiButton::drawButton(bool inverted, const char *long_name)
     }
     else
     {
-        int32_t text_width = target()->textWidth(display_text);
         int16_t text_x = x0 + (m_w >> 1) + m_xd;
 
         switch (m_textdatum)
@@ -958,7 +954,8 @@ void UiButton::drawButton(bool inverted, const char *long_name)
         case MR_DATUM:
         case TR_DATUM:
         case BR_DATUM:
-            text_x = x0 + m_w - text_width - m_inset + m_xd;
+            // Die rechte Ausrichtung zieht die Textbreite beim Zeichnen selbst ab.
+            text_x = x0 + m_w - m_inset + m_xd;
             break;
         }
 

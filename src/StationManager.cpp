@@ -253,7 +253,7 @@ bool StationManager::saveStations(const Station *replacement)
     const uint32_t slot = current.valid && current.slot == 0 ? 1 : 0;
     const uint32_t offset = slot * STATIONS_SLOT_SIZE;
 
-    memset(records, 0, RECORDS_SIZE);  // Sauberer Ausgangszustand
+    memset(records, 0, RECORDS_SIZE);  // Ungenutzte Bytes der Datensätze stehen als 0 im Flash
     int actualCount = 0;
 
     // Records unter Lock aus RAM kopieren

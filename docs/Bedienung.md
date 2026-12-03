@@ -10,7 +10,7 @@ Das Haus unten rechts führt aus jeder Anwendung zurück ins Hauptmenü. In Radi
 
 Ein kurzer Tipp wählt eine Taste oder ein Feld. Listen lassen sich mit dem Finger verschieben. Ein längerer Druck oder Wischen hat nur an den jeweils beschriebenen Stellen eine Zusatzfunktion. Eingabedialoge besitzen eigene Bestätigungs- und Abbruchmöglichkeiten.
 
-Alle Bilder dieser Anleitung stammen vom 10.1-Zoll. Auf dem 7- und dem 9-Zoll sieht alles genauso aus, nur kleiner.
+Die Bilder dieser Anleitung stammen vom 10.1- und vom 7-Zoll. Auf allen drei Größen sieht alles gleich aus, nur verschieden groß.
 
 ## Radio, SD-Player und Weboberfläche
 
@@ -84,7 +84,7 @@ Auf der Seite **Bildschirm** stellst Du das **Hintergrundlicht** in Zehnerschrit
 
 ### Info & Neustart
 
-Die Seite **Info & Neustart** zeigt unter **Netzwerk** WLAN-Name, Netzwerkname, IP-Adresse, Gateway, Signal, MAC-Adresse des WLAN-Chips, Kanal, Zeitserver, den letzten Abgleich und den Zustand von FTP. Unter **System** stehen Version, Firmwaregröße, Prozessor, Speicher, die serielle Verbindung, Chiptemperatur, freier Arbeitsspeicher und die Laufzeit. Die Zeile **I2C** nennt die Adressen der Teilnehmer am I2C-Bus: `0x5D` ist der Touch, `0x2F` ein Hilfsbaustein der Platine und `0x68` eine angeschlossene [DS1307](Geräte-und-Anschlüsse.md#uhr-ds1307). Die **Version** ist die Nummer des installierten Release. Die Zeile **FTP** zeigt **aus** oder **an** samt Adresse, das Passwort steht nur in der Weboberfläche.
+Die Seite **Info & Neustart** zeigt unter **Netzwerk** WLAN-Name, Netzwerkname, IP-Adresse, Gateway, Signal, MAC-Adresse des WLAN-Chips, Kanal, Zeitserver und den letzten Abgleich. Unter **System** stehen Version, Firmwaregröße, Prozessor, Speicher, die serielle Verbindung, Chiptemperatur, freier Arbeitsspeicher und die Laufzeit. Ganz unten nennt **I2C** die Adressen der Teilnehmer am I2C-Bus, bei vielen Teilnehmern in zwei Zeilen: `0x5D` ist der Touch, `0x2F` ein Hilfsbaustein der Platine und `0x68` eine angeschlossene [DS1307](Geräte-und-Anschlüsse.md#uhr-ds1307). Die **Version** ist die Nummer des installierten Release.
 
 **neustart** startet das CrowPanel nach einer Rückfrage neu. **zurücksetzen** stellt nach einer Rückfrage die Werkseinstellungen her: Alle WLAN-Profile, die PIN und die Einstellungen gehen dabei verloren, ebenso die gesicherten Radiowerte (Lautstärke, Klangregler, Senderwahl und Visualisierung), die eigenen Farben des Themas Individuell und das FTP-Passwort. Die Senderliste bleibt erhalten. Es ist kein normaler Schritt bei einem Firmware-Update.
 

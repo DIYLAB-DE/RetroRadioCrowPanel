@@ -1,4 +1,3 @@
-// DS1307 wie im Original-RetroRadio (DIYLAB-DE/RetroRadio 23bf539: include/DS1307_RTC.h, src/DS1307_RTC.cpp, NVRAM-Belegung aus src/AppState.cpp).
 #include "CrowPanelRtc.h"
 #include "CrowPanelBoard.h"
 #include <Arduino.h>
@@ -12,28 +11,31 @@ namespace
     constexpr uint8_t RegNvram = 0x08;
     constexpr uint8_t ClockHalt = 0x80;
     constexpr uint8_t Hour12 = 0x40;
-    constexpr int MinYear = 2024;           ///< darunter gilt die RTC-Zeit als nie gestellt, wie MIN_VALID_RTC_YEAR im Original
-    constexpr int Attempts = 5;             ///< Suchversuche beim Start wie im Original
+    constexpr int MinYear = 2024;           ///< darunter gilt die RTC-Zeit als nie gestellt
+    constexpr int Attempts = 5;             ///< Suchversuche beim Start
     constexpr uint32_t AttemptPauseMs = 50;
 
-    // NVRAM-Belegung des Originals (AppState.cpp)
+    // Bytes 0 bis 16 der NVRAM-Belegung. Sie bleiben fest, damit bereits beschriebene DS1307 lesbar bleiben
     constexpr uint8_t NvStation = 0, NvVolume = 1, NvBeforeMute = 2, NvBalance = 3, NvToneLow = 4, NvToneMid = 5, NvToneHigh = 6, NvMuted = 7;
     constexpr uint8_t NvMode = 9, NvVuStyle = 10, NvSpectrumStyle = 11, NvWaveformStyle = 12, NvGonioStyle = 13, NvMarker = 15;
     constexpr uint8_t Marker[] = {'E', 1};
-    // Eigene Erweiterung hinter dem Bereich des Originals: Stile, die das Original nicht kennt
+    // Bytes 17 bis 20: vier weitere Stile
     constexpr uint8_t NvAnalogStyle = 17, NvCenteredStyle = 18, NvWaterfallStyle = 19, NvAuroraStyle = 20;
     constexpr int MaxStation = 69, MaxVolume = 100, MinBalance = -16, MaxBalance = 16, MinGain = -12, MaxGain = 12, MaxMode = 7;
 
+    /** @brief Wandelt ein BCD-Byte der Uhrregister in eine Zahl 0 bis 99 um. */
     uint8_t bcdToDec(uint8_t value)
     {
         return static_cast<uint8_t>((value >> 4) * 10 + (value & 0x0F));
     }
 
+    /** @brief Wandelt eine Zahl 0 bis 99 in ein BCD-Byte der Uhrregister um. */
     uint8_t decToBcd(uint8_t value)
     {
         return static_cast<uint8_t>(((value / 10) << 4) | (value % 10));
     }
 
+    /** @brief Begrenzt value auf low bis high. */
     int clampInt(int value, int low, int high)
     {
         return value < low ? low : (value > high ? high : value);
@@ -69,7 +71,7 @@ bool CrowPanelRtc::begin()
     bool found = false;
     for (int attempt = 0; attempt < Attempts && !found; ++attempt)
     {
-        // Erst nur die Adresse senden wie DS1307_RTC::begin(). Ohne Antwort meldet die I2C-Schicht sonst beim Lesen Fehler ins Log.
+        // Erst nur die Adresse senden. Ohne Antwort meldet die I2C-Schicht sonst beim Lesen Fehler ins Log.
         Wire.beginTransmission(Address);
         found = Wire.endTransmission() == 0;
         if (!found)
@@ -82,7 +84,7 @@ bool CrowPanelRtc::begin()
         return false;
     if (seconds & ClockHalt)
     {
-        // Wie im Original: eine angehaltene Uhr starten, die Sekunden bleiben.
+        // Eine angehaltene Uhr starten, die Sekunden bleiben.
         const uint8_t running = seconds & 0x7F;
         if (!write(RegSeconds, &running, 1))
             return false;
@@ -142,7 +144,7 @@ bool CrowPanelRtc::syncFromSystem()
     localtime_r(&now, &local);
     if (local.tm_year + 1900 < MinYear || local.tm_year + 1900 > 2099)
         return false;
-    // 24-Stunden-Format, Wochentag nach ISO 8601 (Montag 1) wie im Original, CH-Bit gelöscht.
+    // 24-Stunden-Format, Wochentag nach ISO 8601 (Montag 1), CH-Bit gelöscht.
     const uint8_t r[7] = {decToBcd(local.tm_sec), decToBcd(local.tm_min), decToBcd(local.tm_hour), static_cast<uint8_t>(local.tm_wday == 0 ? 7 : local.tm_wday), decToBcd(local.tm_mday), decToBcd(local.tm_mon + 1), decToBcd(local.tm_year + 1900 - 2000)};
     if (!write(RegSeconds, r, sizeof(r)))
         return false;
@@ -196,7 +198,7 @@ bool CrowPanelRtc::saveRadio(const RadioPreferences &value)
     next[NvMarker + 1] = Marker[1];
     if (!memcmp(next, m_nvram, sizeof(next)))
         return true;
-    // Wie im Original jedes geänderte Byte einzeln. Das NVRAM der DS1307 ist batteriegestütztes SRAM ohne Abnutzung.
+    // Jedes geänderte Byte einzeln. Das NVRAM der DS1307 ist batteriegestütztes SRAM ohne Abnutzung.
     for (uint8_t i = 0; i < NvramBytes; ++i)
     {
         if (next[i] == m_nvram[i])

@@ -19,7 +19,7 @@ public:
         NotReady ///< begin() ist gescheitert oder fehlt
     };
 
-    /** @brief Befehl an den Pico, Zeilen und Wirkung in bt-sender/README.md. */
+    /** @brief Befehl an den Pico. Die gesendeten Zeilen samt Wirkung stehen als Konstanten in BtProtocol. */
     enum class Command : uint8_t
     {
         Search,     ///< SUCHE: Suche mit fester Höchstdauer, Treffer in Status::link.hits
@@ -134,8 +134,8 @@ private:
     TaskHandle_t m_task = nullptr;                              ///< Task, nullptr ohne begin()
     QueueHandle_t m_orders = nullptr;                           ///< Befehlsqueue vom UI- und USB-Weg an den Task
     std::atomic<bool> m_running{false};                         ///< Ein Leitungstest ist angestoßen und noch nicht beendet
-    std::atomic<bool> m_present{false};                         ///< Wie m_status.present, für request() ohne Sperre
-    std::atomic<uint32_t> m_version{0};                         ///< Wie m_status.version, für version() ohne Sperre
+    std::atomic<bool> m_present{false};                         ///< Kopie von m_status.present für request() ohne Sperre
+    std::atomic<uint32_t> m_version{0};                         ///< Kopie von m_status.version für version() ohne Sperre
     std::atomic<bool> m_routed{false};                          ///< I2S0 liegt an BtBclk, BtWs, BtData. Schreibt nur der Task
     std::atomic<bool> m_connected{false};                       ///< Kopfhörer laut Pico verbunden, schreibt nur der Task
     std::atomic<bool> m_wantMuted{true};                        ///< Stummwunsch des UI-Tasks

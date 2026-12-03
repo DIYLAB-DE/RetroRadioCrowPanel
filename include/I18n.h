@@ -3,7 +3,7 @@
 #include <Arduino.h>
 #include "Strings_retroradio.h"
 
-/** @brief Sprachspalten der selektiv übernommenen RetroRadio-Tabelle. */
+/** @brief Sprachspalten der Texttabellen. */
 enum class LangIndex : uint8_t
 {
     DE = 0,   ///< Deutsch

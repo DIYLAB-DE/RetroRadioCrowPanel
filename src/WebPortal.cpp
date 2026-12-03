@@ -21,7 +21,7 @@
 #include <lwip/sockets.h>
 #include <cerrno>
 #include <new>
-// Die Firmware-Kennung kommt wie in RetroRadio über das Build-Flag FW_VERSION (scripts/fw_version.py).
+// Die Firmware-Kennung kommt über das Build-Flag FW_VERSION (scripts/fw_version.py).
 #ifndef FW_VERSION
 #define FW_VERSION "1.0"
 #endif
@@ -158,7 +158,7 @@ namespace
         return sendJson(r, o, code);
     }
 
-    /** @brief Liefert den Zustand der PIN-Sperre für den Browser wie lockStatusJson im Original. @param enabled Gespeicherter Schalter. @param locked Der Browser ist nicht angemeldet. Ohne Sperre gilt er nie als gesperrt. */
+    /** @brief Liefert den Zustand der PIN-Sperre für den Browser. @param enabled Gespeicherter Schalter. @param locked Der Browser ist nicht angemeldet. Ohne Sperre gilt er nie als gesperrt. */
     const char *lockStatus(bool enabled, bool locked)
     {
         if (!enabled)
@@ -432,7 +432,7 @@ int WebPortal::execute(Command &command)
 
 bool WebPortal::authenticated(httpd_req_t *r)
 {
-    // Ohne PIN-Sperre öffnet sich das Portal wie im Original ohne Anmeldung.
+    // Ohne PIN-Sperre öffnet sich das Portal ohne Anmeldung.
     if (!m_services->pinLockEnabled())
         return true;
     // So lang wie der Kopfpuffer des Servers: Schickt der Browser für dieselbe Adresse weitere Cookies mit, darf der eigene nicht an der Pufferlänge scheitern.
@@ -545,7 +545,7 @@ char *WebPortal::statusJson(bool radio)
         tm local{};
         localtime_r(&now, &local);
         cJSON_AddStringToObject(ntp, "dst", local.tm_isdst > 0 ? "+1 h" : "0 h");
-        // Tag im Jahr und ISO-Kalenderwoche im Textformat des Originals, die Seite übersetzt ihn.
+        // Tag im Jahr und ISO-Kalenderwoche als deutscher Text, die Seite übersetzt ihn.
         strftime(text, sizeof(text), "%j. Tag im Jahr, KW %V", &local);
         cJSON_AddStringToObject(ntp, "dayKW", text);
         cJSON_AddStringToObject(ntp, "lastSync", m_services->ntpSynced() ? "Synchronisiert" : "—");
@@ -836,7 +836,7 @@ esp_err_t WebPortal::settings(httpd_req_t *r, const char *input)
     }
     else if (cJSON_IsObject(data.get()) && !cJSON_HasObjectItem(data.get(), "hostname") && cJSON_HasObjectItem(data.get(), "lockPinNew"))
     {
-        // Der Dialog „PIN ändern“ schickt wie im Original nur die beiden PINs. Gespeichert wird allein die PIN auf dem aktuellen Stand, ohne Neustart.
+        // Der Dialog „PIN ändern“ schickt nur die beiden PINs. Gespeichert wird allein die PIN auf dem aktuellen Stand, ohne Neustart.
         job.type = Settings::RequestType::Save;
         job.changedFields = Settings::Pin;
         bool valid = field(data.get(), "lockPinNew", job.pin, sizeof(job.pin)) && field(data.get(), "lockPinCurrent", job.currentPin, sizeof(job.currentPin)) && m_services->validatePin(job.currentPin);
@@ -897,7 +897,7 @@ esp_err_t WebPortal::lockMode(httpd_req_t *r, const char *input)
         return result(r, 400);
     const bool enabled = !strcmp(value, "true");
     int code = 200;
-    // Wie im Original ist der schon geltende Zustand ohne Speichern und ohne PIN erfolgreich.
+    // Der schon geltende Zustand ist ohne Speichern und ohne PIN erfolgreich.
     if (enabled != m_services->pinLockEnabled())
     {
         if (!enabled && !(WebValidation::form(input, "pin", pin, sizeof(pin)) && m_services->validatePin(pin)))
@@ -920,7 +920,7 @@ esp_err_t WebPortal::lockMode(httpd_req_t *r, const char *input)
     mbedtls_platform_zeroize(pin, sizeof(pin));
     if (code != 200)
         return result(r, code);
-    // Nach dem Einschalten sind alle Sitzungen abgemeldet, der Browser sperrt dann wie im Original.
+    // Nach dem Einschalten sind alle Sitzungen abgemeldet, der Browser sperrt dann.
     const char *status = lockStatus(m_services->pinLockEnabled(), !authenticated(r));
     httpd_resp_set_type(r, "application/json");
     httpd_resp_set_hdr(r, "Cache-Control", "no-store");
@@ -1052,7 +1052,7 @@ esp_err_t WebPortal::stations(httpd_req_t *r, const char *input)
     cmd.reorder = order != nullptr;
     if (reset)
     {
-        // Defaults werden aus der bereits übernommenen Quelle gelesen, erst danach gemeinsam gespeichert.
+        // Die Werksliste entsteht zuerst vollständig in der Arbeitskopie und wird danach gemeinsam gespeichert.
         for (int i = 0; i < MAX_STATIONS; ++i)
         {
             auto &s = m_stationScratch[i];
@@ -1105,8 +1105,7 @@ esp_err_t WebPortal::stations(httpd_req_t *r, const char *input)
         if (favorites > 10)
             return result(r, 400);
     }
-    // Ohne order alle geänderten URLs markieren, da die lokale Senderwahl während des Speicherns wechseln kann. Mit order darf
-    // sich nichts außer der Reihenfolge ändern, der Koordinator ordnet die Senderwahl erst beim Anwenden neu zu.
+    // Ohne order alle geänderten URLs markieren, da die lokale Senderwahl während des Speicherns wechseln kann. Mit order darf sich nichts außer der Reihenfolge ändern, der Koordinator ordnet die Senderwahl erst beim Anwenden neu zu.
     bool sameStations = true;
     m_stations->withStations([&](const Station *old, int count)
     {

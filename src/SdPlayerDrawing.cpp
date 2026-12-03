@@ -1,4 +1,3 @@
-// Originalzeichenfunktionen aus DIYLAB-DE/RetroRadio ea4229a34fb39faaff23619092cf09cafb8c51cf, GPL-3.0 gemäß LICENSE.
 #include "SDPlayer.h"
 #include "CrowPanelRender.h"
 #include "StringUtils.h"
@@ -149,7 +148,7 @@ void SdPlayer::cleanupFilename(const char *filename, char *output, size_t maxLen
         return;
     }
 
-    // Trennzeichen zwischen Disc und Track (z.B. "-" in "2-01")
+    // Trennzeichen zwischen Disc und Track, etwa "-" in "2-01"
     if (*ptr == '-' || *ptr == '_' || *ptr == '.')
     {
         ptr++;
@@ -165,8 +164,7 @@ void SdPlayer::cleanupFilename(const char *filename, char *output, size_t maxLen
 
     bool foundSeparator = false;
 
-    // Übliche Trennzeichen-Kombinationen:
-    // " - ", " ", ".", "_", "-", ". ", "._", etc.
+    // Übliche Trennzeichen-Kombinationen: " - ", " ", ".", "_", "-", ". ", "._", etc.
     while (*ptr != '\0')
     {
         if (*ptr == ' ' || *ptr == '-' || *ptr == '.' || *ptr == '_')
@@ -221,7 +219,7 @@ void SdPlayer::drawCassetteLabel(bool force)
     if (design.labelW <= 0)
         return;
 
-    // Label-Hintergrund: der Ausschnitt des Beschriftungsstreifens aus der Farbtabelle, zeilenweise wegen des Zeilenversatzes der Quelle
+    // Label-Hintergrund: der Ausschnitt des Beschriftungsstreifens aus dem Kassettenbild, zeilenweise wegen des Zeilenversatzes der Quelle
     for (int y = 0; y < design.labelH; y++)
         m_sprTapeLabel->pushImage(0, y, design.labelW, 1, design.bitmap + (design.labelY + y) * CASSETTE_W + design.labelX);
 
@@ -258,7 +256,7 @@ void SdPlayer::buildWrapSprite()
     const uint16_t hubDark = farbe(Rolle::SDNabeDunkel), rim = farbe(Rolle::SDNabeZahnkranz);
 
     const CassetteDesign &d = m_cassetteDesigns[m_cassetteDesignIdx];
-    // Originalmaße in Pixeln der 285er Vorlage, mit dem Faktor der jeweiligen Vorlage gezeichnet
+    // Maße in Pixeln der 285er Vorlage, mit dem Faktor der jeweiligen Vorlage gezeichnet
     const float f = d.scale;
     constexpr float RIM_R = 14.5f;   ///< Außenkante des Zahnkranzes
     constexpr float TOOTH_R = 1.8f;  ///< Radius der Zähne, die Zähne werden rund doppelt so breit
@@ -339,7 +337,7 @@ void SdPlayer::drawReels(int radiusLeftPx, int radiusRightPx)
         m_sprWin->drawSmoothCircle(cx, cy, radiusPx * 0.82f, d.scale, d.tape, d.tapeEdge);
         m_sprWin->drawSmoothCircle(cx, cy, radiusPx * 0.64f, d.scale, d.tape, d.tapeEdge);
     };
-    // Naben außerhalb des Fensters (Bullaugen-Designs): die Wickel sitzen einen Originalbildpunkt weiter außen, sonst bleibt am Glasrand eine Lückenlinie. Sichtbare Naben: exakt zentriert, sonst steht der kleine Wickel sichtbar schief um den Dorn.
+    // Naben außerhalb des Fensters (Bullaugen-Designs): die Wickel sitzen einen Bildpunkt der Vorlage weiter außen, sonst bleibt am Glasrand eine Lückenlinie. Sichtbare Naben: exakt zentriert, sonst steht der kleine Wickel sichtbar schief um den Dorn.
     const int out = (d.hubXLeft < d.winX) ? static_cast<int>(lroundf(d.scale)) : 0;
     reel(d.hubXLeft - d.winX - out, radiusLeftPx);
     reel(d.hubXRight - d.winX + out, radiusRightPx);
@@ -464,8 +462,7 @@ void SdPlayer::updateCassette(bool force)
             m_wrapAngleR += 360.0f;
     }
 
-    // Bandwickel nur rendern, wenn sich ein Radius sichtbar geändert hat
-    // Die Radien wandern über die Titeldauer nur wenige Bildpunkte, die Neuzeichnung ist deshalb selten
+    // Bandwickel nur rendern, wenn sich ein Radius sichtbar geändert hat. Die Radien wandern über die Titeldauer nur wenige Bildpunkte, die Neuzeichnung ist deshalb selten
     const int rLpx = (int)lroundf(rL);
     const int rRpx = (int)lroundf(rR);
 
@@ -518,8 +515,8 @@ void SdPlayer::drawKnob(uint8_t vol)
     const uint16_t colorTextVal = farbe(Rolle::GemTextGedaempft);
 
     {
-        // Eine Lage zwischen zwei Stufen derselben Lautstärke bleibt nach dem Loslassen stehen
-        if (m_pressed != 7 && static_cast<int>(m_totalDegrees / 36) != vol)
+        // Eine Lage zwischen zwei Stufen derselben Lautstärke bleibt nach dem Loslassen stehen, nach einer Änderung ohne Finger führt m_knobGlide die Markierung
+        if (m_pressed != 7 && !m_knobGlide.active() && static_cast<int>(m_totalDegrees / 36) != vol)
             m_totalDegrees = vol * 36.0f;
 
         // Das Label liegt in der Szene und wird bei jedem Neuzeichnen erneuert, damit ein Sprachwechsel greift
@@ -635,7 +632,6 @@ void SdPlayer::drawAnalogClock(UiCanvas *sprite, int &lastDrawnSecond, int32_t x
     if (!sprite)
         return;
 
-    // Nativ 1,25-fach (Original 30, 6, 2, 1,5 und 4 Pixel)
     constexpr float RADIUS = 37.5f;
     constexpr float HOUR_HAND_RATIO = 0.5f;
     constexpr float MINUTE_HAND_RATIO = 0.7f;
@@ -644,11 +640,11 @@ void SdPlayer::drawAnalogClock(UiCanvas *sprite, int &lastDrawnSecond, int32_t x
     constexpr float HAND_WIDTH = 2.5f;
     constexpr float SECOND_HAND_WIDTH = 1.875f;
     constexpr float CENTER_CIRCLE_RADIUS = 5.0f;
-    constexpr float MARK_WIDTH = 1.25f;     ///< Original 1
-    constexpr float TIMER_RADIUS = 42.5f;   ///< Original 34
-    constexpr float TIMER_THICKNESS = 4.375f; ///< Original 3,5
-    constexpr float SECOND_TIP_WIDTH = 0.875f; ///< Original 0,7
-    constexpr int LABEL_TOP = 6, LABEL_SIDE = 4; ///< Abstand der Ziffern vom Rand, Original 5 und 3
+    constexpr float MARK_WIDTH = 1.25f;
+    constexpr float TIMER_RADIUS = 42.5f;
+    constexpr float TIMER_THICKNESS = 4.375f;
+    constexpr float SECOND_TIP_WIDTH = 0.875f;
+    constexpr int LABEL_TOP = 6, LABEL_SIDE = 4; ///< Abstand der Ziffern vom Rand
     constexpr int MAX_TIMER_MINUTES = 60;
     constexpr int DEGREES_PER_HOUR = 30;
     constexpr int DEGREES_PER_MINUTE = 6;
@@ -765,21 +761,18 @@ void SdPlayer::drawAnalogClock(UiCanvas *sprite, int &lastDrawnSecond, int32_t x
     present(*sprite, x, y);
 }
 
-void SdPlayer::drawDigitalClock(UiCanvas *sprite, int &lastDrawnSecond, int32_t x, int32_t y, int remainingMinutes, int remainingSeconds)
+void SdPlayer::drawDigitalClock(UiCanvas *sprite, int &lastDrawnSecond, int32_t x, int32_t y, int remainingMinutes, int remainingSeconds, int timerTotalSeconds)
 {
     if (!sprite)
         return;
 
     constexpr int MAX_TIMER_MINUTES = 60;
 
-    const uint16_t colorBackground = farbe(Rolle::GemGrund);
     const uint16_t colorTrack = farbe(Rolle::UhrDigitalSpur);
     const uint16_t colorText = farbe(Rolle::UhrDigitalZiffern);
 
     const int SPRITE_WIDTH = sprite->width();
     const int SPRITE_HEIGHT = sprite->height();
-    // 1,25-fach des Originals: Ring 26 vom rechten Rand, Radius cy-6, Stärke 4,5
-    const float cx = SPRITE_WIDTH - 33;
     const float cy = SPRITE_HEIGHT / 2.0f;
 
     if (remainingMinutes < -1 || remainingMinutes > MAX_TIMER_MINUTES)
@@ -799,7 +792,7 @@ void SdPlayer::drawDigitalClock(UiCanvas *sprite, int &lastDrawnSecond, int32_t 
 
     lastDrawnSecond = localTime.tm_sec;
 
-    // Digitaluhr mit blinkendem Doppelpunkt. Font7 unskaliert, das Original skaliert mit Textgröße 0,75
+    // Digitaluhr mit blinkendem Doppelpunkt. Font7 unskaliert
     sprite->setFont(&fonts::Font7);
     sprite->setTextSize(1.0f);
     sprite->setTextDatum(middle_left);
@@ -824,39 +817,35 @@ void SdPlayer::drawDigitalClock(UiCanvas *sprite, int &lastDrawnSecond, int32_t 
 
     if (remainingMinutes != -1)
     {
-        sprite->drawSmoothGauge(cx, cy,
-                                cy - 7.5f, 5.625f,
-                                0, 360,
-                                0, MAX_TIMER_MINUTES, remainingMinutes,
-                                farbe(Rolle::UhrTimerBogen),
-                                colorTrack,
-                                true,
-                                colorBackground);
+        // Font7 in halber Größe schreibt die Restzeit als MM:SS am Stück. Ihre Unterkante und die Oberkante des Balkens liegen bündig mit den Uhrziffern, über deren Segmenten Font7 eine Zeile frei lässt.
+        const int clockTop = static_cast<int>(cy) - sprite->fontHeight() / 2;
+        const int clockBottom = clockTop + sprite->fontHeight();
+        sprite->setTextSize(NL::Clock::TIMER_TEXT_SIZE);
+        const int timerWidth = sprite->textWidth("88:88");
+        const int timerX = SPRITE_WIDTH - timerWidth;
+        const int timerTop = clockBottom - sprite->fontHeight();
+        const int barTop = clockTop + 1;
 
-        // Statische Variablen für Font-Maße (werden nur einmal berechnet)
-        static int timer_text_max_width = 0;
-        static int timer_font_height = 0;
-        sprite->setFont(&fonts::DejaVu12);
-        sprite->setTextSize(1.0f);
+        // Der Balken ist mit der gewählten Dauer voll und bleibt bis zum Ablauf mindestens einen Pixel breit
+        const int remainingTotal = remainingMinutes * 60 + remainingSeconds;
+        const int filled = timerTotalSeconds > 0 ? std::min(timerWidth, (timerWidth * remainingTotal + timerTotalSeconds - 1) / timerTotalSeconds) : 0;
+        sprite->fillRect(timerX, barTop, timerWidth, NL::Clock::TIMER_BAR_H, colorTrack);
+        sprite->fillRect(timerX, barTop, filled, NL::Clock::TIMER_BAR_H, farbe(Rolle::UhrTimerBogen));
 
-        if (timer_text_max_width == 0)
-        {
-            timer_text_max_width = sprite->textWidth("88");
-            timer_font_height = sprite->fontHeight();
-        }
-
-        sprite->fillRect(SPRITE_WIDTH - timer_text_max_width, 0, timer_text_max_width, timer_font_height, colorBackground);
-        char remainingMinutesBuffer[4];
-        stringutils::safeFormat(remainingMinutesBuffer, 4, "%02d", remainingMinutes);
-        sprite->setTextDatum(top_right);
-        sprite->setTextColor(farbe(Rolle::UhrTimerZahl));
-        sprite->drawString(remainingMinutesBuffer, SPRITE_WIDTH, 0);
-
-        sprite->fillRect(SPRITE_WIDTH - timer_text_max_width, SPRITE_HEIGHT - timer_font_height, timer_text_max_width, timer_font_height, colorBackground);
-        char remainingSecondsBuffer[4];
-        stringutils::safeFormat(remainingSecondsBuffer, 4, "%02d", remainingSeconds);
+        // "88 88" in Uhr.DigitalSpur überdeckt die Ziffern der Vorsekunde, weil die Zahlen ohne Hintergrundfarbe stehen. Das Leerzeichen hält die Stelle des Doppelpunkts frei.
+        char remainingBuffer[8];
+        stringutils::safeFormat(remainingBuffer, sizeof(remainingBuffer), "%02d %02d", remainingMinutes, remainingSeconds);
         sprite->setTextDatum(bottom_right);
-        sprite->drawString(remainingSecondsBuffer, SPRITE_WIDTH, SPRITE_HEIGHT);
+        sprite->setTextColor(colorTrack);
+        sprite->drawString("88 88", SPRITE_WIDTH, clockBottom);
+        const uint16_t colorRemaining = farbe(Rolle::UhrTimerZahl);
+        sprite->setTextColor(colorRemaining);
+        sprite->drawString(remainingBuffer, SPRITE_WIDTH, clockBottom);
+
+        // Den Doppelpunkt zeichnet der Code selbst, weil Font7 seine beiden Punkte in halber Größe ungleich verkleinert
+        const int colonX = timerX + sprite->textWidth("88") + NL::Clock::TIMER_COLON_X;
+        sprite->fillRect(colonX, timerTop + NL::Clock::TIMER_COLON_Y0, NL::Clock::TIMER_COLON_SIZE, NL::Clock::TIMER_COLON_SIZE, colorRemaining);
+        sprite->fillRect(colonX, timerTop + NL::Clock::TIMER_COLON_Y1, NL::Clock::TIMER_COLON_SIZE, NL::Clock::TIMER_COLON_SIZE, colorRemaining);
     }
 
     present(*sprite, x, y);
@@ -872,12 +861,12 @@ void SdPlayer::drawClock()
     if (m_visualizer->mode() == VisMode::VIS_GONIO)
         drawAnalogClock(&m_analogClock, m_lastDrawnSecond, NL::Clock::ANALOG_X, NL::Clock::ANALOG_Y, minutes, seconds);
     else
-        drawDigitalClock(&m_digitalClock, m_lastDrawnSecond, NL::Clock::DIGITAL_X, NL::Clock::DIGITAL_Y, minutes, seconds);
+        drawDigitalClock(&m_digitalClock, m_lastDrawnSecond, NL::Clock::DIGITAL_X, NL::Clock::DIGITAL_Y, minutes, seconds, static_cast<int>(m_sleep.totalSeconds()));
 }
 
 void SdPlayer::drawMetaText(bool init, const char *first, const char *second, uint16_t firstColor, uint16_t secondColor, uint16_t separatorColor, const char *separator, int reservedPixels, uint16_t backgroundColor)
 {
-    // Wie die Infozeile des Radios: Schriften 23, 20 und 18 (Original 18, 16 und 14), Linien 1 Pixel
+    // Schriftstufen von groß nach klein
     static const uint8_t *fonts[] = {ComfortaaBold23, ComfortaaBold20, ComfortaaBold18};
     static const int fontCount = sizeof(fonts) / sizeof(fonts[0]);
     static const char *ellipsis = "...";
@@ -1020,7 +1009,7 @@ void SdPlayer::drawMetaText(bool init, const char *first, const char *second, ui
             }
             else
             {
-                // Feste Verteilung: 40% Artist, 60% Title
+                // Feste Verteilung: 40 % Interpret, 60 % Titel
                 int maxArtistWidth = (availableForText * 40) / 100;
                 int maxTitleWidth = availableForText - maxArtistWidth;
 
@@ -1119,7 +1108,6 @@ void SdPlayer::drawCover()
             }
         }
 
-        // Orbitron Light 48, das Original nutzt die Bitmapschrift Orbitron_Light_32
         m_sprCover->loadFont(OrbitronLight40);
         m_sprCover->setTextDatum(TL_DATUM);
         m_sprCover->setTextColor(farbe(Rolle::SDCoverInitialen));
@@ -1213,7 +1201,7 @@ bool SdPlayer::prepareGraphics()
         !m_knob.prepare(NL::Knob::SIZE, NL::Knob::SIZE) || !m_sliders.prepare(NL::Tracks::WIDTH, NL::Tracks::HEIGHT) || !m_playlist.prepare(PLAYLIST_W, SL::Playlist::H) || !m_meta.prepare(SL::WIDTH, SL::Footer::HEIGHT) ||
         !m_details.prepare(COVER_W, SL::Cover::DETAILS_H) || !m_progress.prepare(SL::Progress::W, SL::Progress::H) || !m_digitalClock.prepare(NL::Clock::DIGITAL_W, NL::Clock::DIGITAL_H) || !m_analogClock.prepare(NL::Clock::ANALOG_SIZE, NL::Clock::ANALOG_SIZE))
         return false;
-    // Ziffern der Analoguhr wie beim Radio: nächstgrößere unskalierte Originalschrift statt DejaVu9
+    // Ziffern der Analoguhr in DejaVu12
     m_analogClock.setFont(&fonts::DejaVu12);
     // Themen mit Graustufen rechnen die Palette jedes Bilds einmal um: Kassetten als Abbildung zwischen Tinte und Papier, ihre Randecken in der Retro-Fläche werden Gem.Flaeche. Das Platzhalter-Cover ist eine helle Zeichnung auf dem Retro-Grund der Detailzeile und wird umgekehrt.
     const bool grau = themaAktiv().merkmale & MerkmalGraustufen;
@@ -1272,7 +1260,7 @@ bool SdPlayer::prepareGraphics()
             ersetzeRandgrund(m_bitmaps[i], hi, lo, w, h, grundIndex, flaeche);
         heap_caps_free(decoded);
     }
-    // Farben aus den Kassettenreihen des aktiven Themas (Etikettschrift, Lagenringe, Wickel). Geometrie und Originalwerte in SdPlayerAssets.h
+    // Farben aus den Kassettenreihen des aktiven Themas (Etikettschrift, Lagenringe, Wickel). Geometrie in SdPlayerAssets.h
     static_assert(sizeof(SdCassetteGeometries) / sizeof(SdCassetteGeometries[0]) == CASSETTE_DESIGN_COUNT, "Kassettengeometrie unvollständig");
     static_assert(sizeof(Farbtabellen::kassetteBand) / sizeof(Farbtabellen::kassetteBand[0]) == CASSETTE_DESIGN_COUNT, "Kassettenreihen des Themas unvollständig");
     const Farbtabellen &tabellen = farbtabellen();
@@ -1298,9 +1286,7 @@ bool SdPlayer::prepareGraphics()
     if (!m_emptyFolderIcon || !m_muteIcon)
         return false;
     const Hit hits[] = {Hit::Previous, Hit::Play, Hit::Pause, Hit::Stop, Hit::Next, Hit::Browse, Hit::Clear, Hit::Reset, Hit::Power};
-    // Die Symbole werden vektoriell in 40 Pixeln gezeichnet, das Original nutzt 32
-    // Stopp trägt die Farbe Gem.Warnung, das Haus Gem.HausSymbol, Ordner, Papierkorb und Zurücksetzen Gem.Akzent, je als Hexzahl im Etikett. initButton kopiert die Etiketten.
-    // Die untere Reihe nutzt Gem.TextGedaempft als Textfarbe, ihr gedrückter Rahmen gleicht so dem des Radios.
+    // Die Symbole werden vektoriell in 40 Pixeln gezeichnet. Stopp trägt die Farbe Gem.Warnung, das Haus Gem.HausSymbol, Ordner, Papierkorb und Zurücksetzen Gem.Akzent, je als Hexzahl im Etikett. initButton kopiert die Etiketten. Die Textfarbe der unteren Reihe färbt nur den Rahmen der gedrückten Taste.
     char stop[24], browse[24], clear[24], reset[24], home[24];
     snprintf(stop, sizeof(stop), "^STOP:40:%04X^", farbe(Rolle::GemWarnung));
     snprintf(browse, sizeof(browse), "^OPEN:40:%04X^", farbe(Rolle::GemAkzent));

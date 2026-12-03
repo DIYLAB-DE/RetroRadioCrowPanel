@@ -95,7 +95,7 @@ CrowPanelLgfx::CrowPanelLgfx()
     }
     {
         auto detail = m_panel.config_detail();
-        // Hersteller-Timing aus dem Hardwareleitfaden V1.2 (H5): Espressifs Vorgabe versetzt das Bild sichtbar.
+        // Hersteller-Timing aus dem Hardwareleitfaden V1.2. Mit Espressifs Vorgabe steht das Bild sichtbar versetzt.
         detail.dpi_freq_mhz = 51;
         detail.hsync_back_porch = 160;
         detail.hsync_pulse_width = 70;

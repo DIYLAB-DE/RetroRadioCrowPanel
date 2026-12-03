@@ -1,6 +1,7 @@
 #ifndef RETRO_RADIO_H
 #define RETRO_RADIO_H
 #include "AudioSliderTouch.h"
+#include "KnobGlide.h"
 #include "VisualizerView.h"
 #include "UiCanvas.h"
 #include "StationManager.h"
@@ -65,10 +66,10 @@ public:
         AudioManager::State streamState = AudioManager::State::Unavailable;  ///< Zustand des Audioworkers
         bool wifiConnected = false, muted = true, requestFailed = false, timeValid = false; ///< WLAN verbunden, stumm, Senderwahl oder Start abgelehnt, Uhrzeit plausibel
         uint8_t wifiSignalPercent = 0;                                       ///< WLAN-Stärke 0..100 wie auf dem MainScreen, 2 x (dBm + 100), 0 ohne gültigen Wert
-        uint8_t hour = 0, minute = 0, second = 0, volume = 10;              ///< Uhrzeit, Lautstärke 0..100
+        uint8_t hour = 0, minute = 0, second = 0, volume = 10;               ///< Uhrzeit, Lautstärke 0..100
         int8_t balance = 0, tone[3]{};                                       ///< Balance -16..16, Klangbänder tief, mittel, hoch in dB
         uint32_t sampleRate = 0, bitRate = 0;                                ///< Abtastrate in Hz, Bitrate in bit/s
-        AudioManager::Codec codec = AudioManager::Codec::None;              ///< Decoder des laufenden Streams
+        AudioManager::Codec codec = AudioManager::Codec::None;               ///< Decoder des laufenden Streams
         char title[256]{}, stationName[STATION_NAME_SIZE]{};                 ///< Streamtitel und Sendername, UTF-8
     };
 
@@ -129,7 +130,7 @@ private:
     UiCanvas *m_tft = &m_scene;                   ///< Zeichenziel der Szene
     UiCanvas m_scale, m_div, m_footer, m_stereo, m_codec, m_knob, m_tracks, m_eye, m_analogClock, m_digitalClock; ///< Sprites für Skala, Skalenteiler, Infozeile, Stereo-Symbol, Codec-Feld, Drehknopf, Regler, Auge und beide Uhren
     UiCanvas m_strip;                             ///< Zwischenpuffer NEEDLE_STAGING_W x Skalenhöhe, aus dem die Nadelstreifen ans Display gehen. Der Cacheabgleich der Quelle umfasst so nur den Streifen
-    UiCanvas *m_sprRetroScale = &m_scale, *m_sprRetroDiv = &m_div, *m_sprRetroFooter = &m_footer, *m_sprRetroStereo = &m_stereo, *m_sprRetroKnob = &m_knob, *m_sprRetroTracks = &m_tracks, *m_sprMagicEye = &m_eye; ///< Zeiger auf die Sprites in den übernommenen Zeichenfunktionen
+    UiCanvas *m_sprRetroScale = &m_scale, *m_sprRetroDiv = &m_div, *m_sprRetroFooter = &m_footer, *m_sprRetroStereo = &m_stereo, *m_sprRetroKnob = &m_knob, *m_sprRetroTracks = &m_tracks, *m_sprMagicEye = &m_eye; ///< Zeiger auf die Sprites für die Zeichenfunktionen
     UiButton m_buttons[5];                        ///< Tasten: Favoriten, voriger Sender, nächster Sender, Reset, Haus (kurz Hauptmenü, gehalten Sleep-Timer)
     RadioPresetDialog m_presets{&m_scene};        ///< Favoritendialog
     SleepTimerDialog m_sleep{&m_scene};           ///< Sleep-Timer-Dialog samt Countdown
@@ -140,7 +141,7 @@ private:
     uint16_t *m_logoGrau = nullptr;               ///< Skalenlogo als graue Kopie bei MerkmalGraustufen, sonst nullptr. Im Destruktor freigegeben
     uint16_t *m_panelScale = nullptr;             ///< Kopie der Skala (WIDTH x Scale::HEIGHT, zeilenweise), RGB565 ohne Bytetausch wie im DSI-Framebuffer. nullptr ohne Speicher, im Destruktor freigegeben
     int m_panelRotation = -1;                     ///< Rotation (0 oder 2), in der die Nadel über m_panelScale direkt in den Framebuffer schreibt, -1 = ungültig, dann zeichnet die Nadel über die Szene
-    bool m_panelStale = true;                     ///< Panelkopie passt nicht mehr zur Senderliste. setStations setzt es, drawScale baut die Kopie dann neu
+    bool m_panelStale = true;                     ///< Panelkopie passt nicht mehr zur Senderliste. loadStations setzt es, drawScale baut die Kopie dann neu
     int m_sceneNeedle = -1, m_sceneNeedleSub = -1; ///< Nadel in der Szene in ganzen Pixeln und Teilschritten. Während einer Fahrt auf dem Panelweg bleibt sie an der Startstelle, -1 = keine
     State m_state{};                              ///< Letztes übernommenes Statusabbild
     Input m_pending{};                            ///< Vorgemerkte Anforderung für takeRequest()
@@ -150,15 +151,16 @@ private:
     int m_target = -1, m_pressed = -1, m_oldNeedle = -1, m_oldNeedleSub = -1, m_lastGoodPosition = -1, m_eyeLevel = -1, m_lastDrawnSecond = -1; ///< Zielsender, gedrückte Fläche (0..4 Tasten, 6 Auge, 7 Knopfring, 8 Knopfmitte), zuletzt gezeichneter Zeiger in ganzen Pixeln und in Teilschritten (NEEDLE_SUBSTEPS je Pixel), Zeigerposition vor der Fahrt, zuletzt gezeichneter Augenwert, zuletzt gezeichnete Uhrsekunde, -1 = ungültig
     float m_needleX = RadioLayout::Scale::STATION_X0, m_needleTarget = RadioLayout::Scale::STATION_X0, m_needleVelocity = 0, m_totalDegrees = 0, m_lastAngle = 0; ///< Zeigerposition und -ziel in Skalenpixeln, Zeigergeschwindigkeit in Pixel/s, Knopfdrehung in Grad (36 je Lautstärkestufe) und letzter Touchwinkel
     AudioSliderTouch m_trackTouch;                ///< Ziehen, Tippen und Haltegeste an Balance und Klangreglern
+    KnobGlide m_knobGlide;                        ///< Führt die Markierung des Lautstärkeknopfs gleitend nach, wenn sich die Lautstärke ohne Finger ändert
     uint8_t m_eyeStyle = 0;                       ///< Bauform des magischen Auges 0..3
 
     /** @brief Zähler der laufenden Nadelfahrt für die Logzeile NADEL bei Ankunft. */
     struct MotionStats
     {
-        uint32_t steps = 0;     ///< gezeichnete Schritte
-        uint32_t missed = 0;    ///< zwischen zwei Schritten verpasste Displaybilder
-        uint32_t maxDtMs = 0;   ///< längster Zeitschritt in ms
-        uint32_t lastFrame = 0; ///< Bildzähler beim letzten Schritt, 0 vor dem ersten
+        uint32_t steps = 0;       ///< gezeichnete Schritte
+        uint32_t missed = 0;      ///< zwischen zwei Schritten verpasste Displaybilder
+        uint32_t maxDtMs = 0;     ///< längster Zeitschritt in ms
+        uint32_t lastFrame = 0;   ///< Bildzähler beim letzten Schritt, 0 vor dem ersten
         uint32_t maxNeedleUs = 0; ///< längste Dauer von drawNeedle in µs
         uint32_t maxRestUs = 0;   ///< längste Zeit vom Ende eines Schritts bis zum nächsten Aufruf, also der übrige Schleifendurchlauf, in µs
         uint32_t endUs = 0;       ///< micros() am Ende des letzten Schritts, 0 vor dem ersten
@@ -181,7 +183,7 @@ private:
     bool m_footerShown = false; ///< false erzwingt das nächste Zeichnen der Infozeile
     int8_t m_stereoShown = -1;  ///< Zuletzt gezeigtes Stereo-Symbol: 1 mono, 0 stereo, -1 unbekannt
     int8_t m_codecShown = -1;   ///< Zuletzt gezeigtes Codec-Feld als Wert von AudioManager::Codec, -1 erzwingt das Zeichnen
-    int8_t m_stereoStable = 1;  ///< Entprellter Signalzustand für das Symbol: 1 mono, 0 stereo. Vor dem ersten Signal gedimmt wie im Original
+    int8_t m_stereoStable = 1;  ///< Entprellter Signalzustand für das Symbol: 1 mono, 0 stereo. Vor dem ersten Signal gedimmt
     bool m_monoCandidate = true; ///< Letztes Ergebnis von AudioManager::isMono() vor der Entprellung
     uint32_t m_monoSince = 0;   ///< Seit wann dieses Ergebnis unverändert gilt, in ms
     uint32_t m_retryAt = 0, m_retryDelay = 0; ///< Nächster selbsttätiger Wiederanlauf nach Streamabbruch und dessen wachsender Abstand
@@ -211,13 +213,13 @@ private:
     bool frameTimeLeft(uint32_t neededUs) const;
     /** @brief Zeichnet das magische Auge mit dem Ausschlag aus calculateMagicEyeValue(), nur wenn er sich geändert hat. Das Bild entsteht in Zeilenschritten und erscheint nach dem letzten. Während der Nadelfahrt zeichnet es nur so viele Schritte, wie noch vor das nächste Displaybild passen (frameTimeLeft), und setzt im nächsten Durchlauf fort. */
     void drawEye();
-    /** @brief Berechnet die WLAN-Anzeige des magischen Auges mit Übergang während der Zeigerfahrt. @return Ausschlag 0..100. An der Ziel- oder vorherigen Senderposition die WLAN-Stärke, 0 bis -85 dBm, 50 bei -70 dBm, 100 ab -55 dBm, dazwischen linear. Beim Ankommen steigt er über 48 Skalenpixel dorthin, beim Wegfahren fällt er über 10 Skalenpixel auf 0. Ohne WLAN oder gültige Zeigerposition 0. */
+    /** @brief Berechnet die WLAN-Anzeige des magischen Auges mit Übergang während der Zeigerfahrt. @return Ausschlag 0..100. An der Ziel- oder vorherigen Senderposition die WLAN-Stärke, 0 bis -85 dBm, 50 bei -70 dBm, 100 ab -55 dBm, dazwischen linear. Beim Ankommen steigt er über 39 Skalenpixel dorthin, beim Wegfahren fällt er über 8 Skalenpixel auf 0. Ohne WLAN oder gültige Zeigerposition 0. */
     int32_t calculateMagicEyeValue();
     /** @brief Zeichnet das magische Auge in der eingestellten Bauform. @param value Ausschlag 0..100 aus calculateMagicEyeValue(). @param rowFrom,rowTo Nur die Spritezeilen rowFrom bis rowTo - 1. Ab Zeile 0 löscht es das Sprite und zeichnet den Ring, bis zur letzten Zeile überträgt es das Sprite. Die Vorgabe zeichnet das ganze Bild. */
     void drawMagicEye(bool init, int32_t x, int32_t y, int32_t value, int rowFrom = 0, int rowTo = RadioLayout::MagicEye::SIZE);
     /** @brief Zeichnet das Stereo-/Mono-Symbol. */
     void updateStereoIndicator(bool mono);
-    /** @brief Zeichnet das Codec-Feld links in der Infozeile als Formatmarke wie im SD-Player, ohne Decoder leer. */
+    /** @brief Zeichnet das Codec-Feld links in der Infozeile als Formatmarke, ohne Decoder leer. */
     void updateCodecIndicator(AudioManager::Codec codec);
     /** @brief Zeichnet die einzelne Infozeile mit UTF-8-Kürzung. */
     void drawFooterText(bool init, const char *sender = "", const char *title = "", const char *bitrate = "", uint16_t senderColor = farbe(Rolle::GemAkzent), uint16_t titleColor = farbe(Rolle::GemTextSilber), uint16_t bitrateColor = farbe(Rolle::RadBitrate), uint16_t separatorColor = farbe(Rolle::GemTextGedaempft), const char *separator = " | ", int reservedPixels = RadioLayout::Footer::RESERVED, uint16_t backgroundColor = farbe(Rolle::GemFlaeche));
@@ -235,8 +237,8 @@ private:
     void drawClock();
     /** @brief Zeichnet eine analoge Uhr aus dem zentralen Zeitstatus. */
     void drawAnalogClock(UiCanvas *sprite, int &lastDrawnSecond, int32_t x, int32_t y, int remainingMinutes, int remainingSeconds);
-    /** @brief Zeichnet eine digitale Uhr aus dem zentralen Zeitstatus. */
-    void drawDigitalClock(UiCanvas *sprite, int &lastDrawnSecond, int32_t x, int32_t y, int remainingMinutes, int remainingSeconds);
+    /** @brief Zeichnet eine digitale Uhr aus dem zentralen Zeitstatus, bei laufendem Sleep-Timer rechts daneben einen Balken und darunter die Restzeit. @param timerTotalSeconds Gewählte Dauer des Timers in Sekunden, sie entspricht dem vollen Balken. */
+    void drawDigitalClock(UiCanvas *sprite, int &lastDrawnSecond, int32_t x, int32_t y, int remainingMinutes, int remainingSeconds, int timerTotalSeconds);
     /** @brief Ermittelt den Tastenindex für die logische Trefferposition. */
     int hitButton(int x, int y) const;
     /** @brief Verpackt eine Anforderung mit Revision und Identität. */

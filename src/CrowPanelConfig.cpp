@@ -19,9 +19,9 @@ namespace
     constexpr char HostnameBase[] = "RetroRadio-Crow";     ///< Vorgabe des Netzwerknamens ohne Geräteendung, ohne Bildschirmgröße, weil die Firmware das Modell nicht erkennt
     constexpr char LegacyHostname[] = "RetroRadio-Crow10"; ///< Frühere gemeinsame Vorgabe aller Geräte. Ein so gespeicherter Name gilt als nicht selbst gewählt und weicht beim Laden der Vorgabe mit Geräteendung
     constexpr char SecondHandKey[] = "secHand_v1"; ///< Eigener Eintrag des Sekundenzeigers im MainScreen (1 Sekundenschritte, 2 schleichend). Fehlt er oder trägt er einen anderen Wert, schleicht der Zeiger
-    constexpr char PinLockKey[] = "pinLockOn";     ///< Eigener Eintrag der PIN-Sperre mit dem Namen aus dem Original (0 aus, 1 an). Fehlt er oder trägt er einen anderen Wert, gilt die Sperre
+    constexpr char PinLockKey[] = "pinLockOn";     ///< Eigener Eintrag der PIN-Sperre (0 aus, 1 an). Fehlt er oder trägt er einen anderen Wert, gilt die Sperre
 
-    /** @brief Schreibt die Vorgabe des Netzwerknamens, HostnameBase mit Bindestrich und den letzten zwei Bytes der P4-MAC als vier Hexziffern, etwa „RetroRadio-Crow-D707“. So tragen mehrere CrowPanel im selben Netz verschiedene Namen. Ohne lesbare MAC bleibt HostnameBase allein. @param out Ziel, mindestens 21 Byte. */
+    /** @brief Schreibt die Vorgabe des Netzwerknamens, HostnameBase mit Bindestrich und den letzten zwei Bytes der P4-MAC als vier Hexziffern, etwa „RetroRadio-Crow-1A2B“. So tragen mehrere CrowPanel im selben Netz verschiedene Namen. Ohne lesbare MAC bleibt HostnameBase allein. @param out Ziel, mindestens 21 Byte. */
     void defaultHostname(char *out, size_t size)
     {
         uint8_t mac[6] = {};

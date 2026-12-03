@@ -13,11 +13,11 @@
 
 namespace
 {
-    constexpr size_t SendBlock = 1024;            ///< Größter Sendeaufruf wie HTTP im Webportal, größere Blöcke erschöpften die internen Puffer des SDIO-Transports
-    constexpr size_t TransportReserve = 32768;    ///< Wie im Webportal: darunter ruht der Datenkanal, damit dem SDIO-Transport interner RAM bleibt
+    constexpr size_t SendBlock = 1024;            ///< Größter Sendeaufruf, größere Blöcke erschöpften die internen Puffer des SDIO-Transports
+    constexpr size_t TransportReserve = 32768;    ///< Freier interner RAM in Byte, darunter ruht der Datenkanal, damit dem SDIO-Transport interner RAM bleibt
     constexpr size_t TransportBlock = 4096;       ///< Ebenso der größte freie interne Block
-    constexpr uint32_t SendPauseMs = 2;           ///< Pause nach jedem Sendeaufruf wie im Webportal
-    constexpr size_t ReceiveBlock = 4096;         ///< Größter Empfangsaufruf, wie die 4-KiB-Uploadblöcke des Webportals
+    constexpr uint32_t SendPauseMs = 2;           ///< Pause nach jedem Sendeaufruf
+    constexpr size_t ReceiveBlock = 4096;         ///< Größter Empfangsaufruf
     constexpr uint32_t ReceivePauseMs = 24;       ///< Pause nach jedem Empfangsaufruf, höchstens rund 170 KB/s. Schnelleres Lesen öffnet das TCP-Fenster (64 KB) weiter, der C6 schickt größere Stöße und der SDIO-Empfangspuffer von esp_hosted wächst dauerhaft: mit dem Puffer im internen DMA-Speicher nach 8 MB Upload gemessen rund 80 KB freier DMA-Speicher bei 24 ms, 59 KB bei 14 ms, 55 KB bei 8 ms (vorher 104 KB). Ungebremst Assert in sdio_rx_get_buffer
     constexpr size_t UploadBlock = 32768;         ///< Kleinster größter freier interner DMA-Block, mit dem Uploaddaten angenommen werden. esp_hosted 2.11.6 (SDIO-Streaming) gibt beim Wachsen eines seiner zwei Empfangspuffer den alten frei und fordert danach bis zu 30.720 Byte am Stück an (20 Pakete des C6), über HostedMemory zuerst im PSRAM und nur ohne Platz dort aus diesem Speicher. Scheitert das, startet assert das Gerät neu. Karte und C6 teilen sich den SDMMC-Host samt seiner Sperre, Kartenschreiben kann das Abholen beim C6 verzögern
     constexpr uint32_t UploadMemoryWaitMs = 5000; ///< So lange wartet receive() ohne zu lesen, bis der Block wieder reicht. Danach bricht der Upload ab
@@ -31,7 +31,7 @@ namespace
     constexpr size_t DataBytes = 16384;           ///< Datenpuffer eines Kartenauftrags
     constexpr size_t TextBytes = 2048;            ///< Puffer für Listenzeilen
 
-    /** @brief Prüft die Reserve an internem RAM für den SDIO-Transport wie sendBounded im Webportal. */
+    /** @brief Prüft die Reserve an internem RAM für den SDIO-Transport. */
     bool transportReserved()
     {
         return heap_caps_get_free_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT) >= TransportReserve && heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT) >= TransportBlock;
@@ -652,7 +652,7 @@ FtpEnvironment::Data FtpService::receive(uint8_t *data, size_t capacity, size_t 
             continue;
         }
         lowSince = 0;
-        // Wie beim Senden ruht der Datenkanal bei knappem internem RAM. Das TCP-Fenster bremst den Client, bis der SDIO-Transport wieder Platz hat.
+        // Der Datenkanal ruht bei knappem internem RAM. Das TCP-Fenster bremst den Client, bis der SDIO-Transport wieder Platz hat.
         if (!transportReserved())
         {
             vTaskDelay(pdMS_TO_TICKS(SendPauseMs));

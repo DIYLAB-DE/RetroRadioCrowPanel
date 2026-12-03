@@ -4,7 +4,7 @@
 
 Diese Anleitung führt Dich vom fabrikneuen CrowPanel Advanced ESP32-P4 zum gestarteten RetroRadioCrowPanel. Sie gilt gleichermaßen für das 7-, das 9- und das 10.1-Zoll-Modell. Du bereitest das Projekt unter Windows, Linux oder macOS in Visual Studio Code mit PlatformIO vor und überträgst die Firmware über ein USB-C-Kabel. Danach kannst Du denselben Projektordner zum Lesen und Bearbeiten des Quellcodes und für spätere Aktualisierungen verwenden.
 
-**Stand: 27.11.2026.** Der Ablauf wurde unter Linux praktisch bestätigt: Je ein CrowPanel mit 7, 9 und 10,1 Zoll, alle mit Werksfirmware, wurde damit eingerichtet und danach mehrfach aktualisiert. Unter Windows ist der Upload vorbereitet, aber noch nicht an einem Gerät durchgelaufen. Die Schritte für macOS stützen sich auf die offiziellen Software- und Treiberunterlagen, ein eigener Durchlauf steht dort ebenfalls aus. Der Web-Flasher wurde unter Linux in Chrome an zwei Geräten mit 10,1 Zoll geprüft, als Erstinstallation ab Werksfirmware und als Update, dazu in Firefox 160 als Update. Rückmeldungen dazu helfen.
+**Stand: 03.12.2026.** Der Ablauf wurde unter Linux praktisch bestätigt: Je ein CrowPanel mit 7, 9 und 10,1 Zoll, alle mit Werksfirmware, wurde damit eingerichtet und danach mehrfach aktualisiert. Unter Windows ist der Upload vorbereitet, aber noch nicht an einem Gerät durchgelaufen. Die Schritte für macOS stützen sich auf die offiziellen Software- und Treiberunterlagen, ein eigener Durchlauf steht dort ebenfalls aus. Der Web-Flasher wurde unter Linux in Chrome an zwei Geräten mit 10,1 Zoll geprüft, als Erstinstallation ab Werksfirmware und als Update, dazu in Firefox 160 als Update. Rückmeldungen dazu helfen.
 
 > Die ab Werk installierte Demo von Elecrow wird durch RetroRadioCrowPanel ersetzt, eine Zwischen-Firmware ist nicht erforderlich. Die Werksfirmware gibt es im Repository des Herstellers, siehe [Rückweg zur Werksfirmware](#rückweg-zur-werksfirmware).
 
@@ -81,7 +81,7 @@ Im Explorer von VS Code müssen unter anderem diese Einträge sichtbar sein:
 | `src` | C++-Quelldateien der Firmware. |
 | `include` | Zugehörige Header-Dateien, Schriften und Bilder. |
 | `boards` und `variants` | Boarddefinitionen und Pinbelegung des CrowPanel. |
-| `lib` | Mitgelieferte Bibliotheken, darunter die angepasste Audio-Bibliothek. |
+| `lib` | Mitgelieferte Bibliothek KISS FFT für die Visualisierungen. Die übrigen Bibliotheken lädt PlatformIO beim ersten Build. |
 | `webui` | Quelle der Weboberfläche. |
 | `scripts` | Bauwerkzeuge und der geprüfte Upload. |
 
@@ -213,7 +213,17 @@ Prüfe Datenkabel und Buchse: Das Kabel gehört in **UART0**, nicht in **USB2.0*
 
 - **Windows:** Prüfe im Geräte-Manager, ob unter **Anschlüsse (COM & LPT)** ein neuer Anschluss erscheint, wenn Du das CrowPanel ansteckst. Steht dort ein unbekanntes Gerät mit Warnzeichen, fehlt der Treiber für den CH340, siehe Abschnitt 5.
 - **macOS:** Prüfe mit `ls /dev/cu.*` im Terminal, ob nach dem Anstecken ein neuer Anschluss hinzugekommen ist. Sonst den Treiber für den CH340 installieren, siehe Abschnitt 5.
-- **Linux:** Prüfe, ob ein `/dev/ttyUSB...`-Anschluss hinzugekommen ist. Ein sichtbarer Anschluss mit verweigertem Zugriff ist ein Berechtigungsproblem, siehe den folgenden Abschnitt.
+- **Linux:** Prüfe, ob ein `/dev/ttyUSB...`-Anschluss hinzugekommen ist. Ein sichtbarer Anschluss mit verweigertem Zugriff ist ein Berechtigungsproblem, siehe [Unter Linux wird der Zugriff verweigert](#unter-linux-wird-der-zugriff-verweigert).
+
+### Chrome aus Flatpak zeigt keinen Anschluss
+
+Das betrifft den Web-Flasher unter Linux. Ist Chrome als Flatpak installiert, darf es die USB-Kennung des CrowPanel nicht lesen. Die Auswahl meldet dann „Es wurden keine kompatiblen Geräte gefunden“, obwohl das CrowPanel richtig angeschlossen ist. Beende Chrome über sein Menü vollständig, ein geschlossenes Fenster allein reicht nicht. Starte es danach im Terminal mit dem fehlenden Leserecht und öffne den Web-Flasher erneut:
+
+```text
+flatpak run --filesystem=/run/udev:ro com.google.Chrome
+```
+
+Das Leserecht gilt nur, bis Du Chrome beendest. Für das nächste Update startest Du Chrome wieder so.
 
 ### Unter Linux wird der Zugriff verweigert
 

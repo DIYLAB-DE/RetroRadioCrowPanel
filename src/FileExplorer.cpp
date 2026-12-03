@@ -1,5 +1,4 @@
 #include "CrowPanelRender.h"
-// Selektive Neufassung der Bedienrollen aus DIYLAB-DE/RetroRadio, ea4229a34fb39faaff23619092cf09cafb8c51cf, GPL-3.0 gemäß Repository-LICENSE.
 #include "FileExplorer.h"
 #include "StringUtils.h"
 #include "fonts/ComfortaaBold18.h"
@@ -20,7 +19,7 @@
 
 namespace
 {
-    // Nativ 1,25-fach (SdPlayerLayout::Explorer). Szene, Liste und Tasten in Koordinaten relativ zur linken oberen Dialogecke.
+    // Maße aus SdPlayerLayout::Explorer. Szene, Liste und Tasten in Koordinaten relativ zur linken oberen Dialogecke.
     namespace EL = SdPlayerLayout::Explorer;
     constexpr int ListX = EL::LIST_X, ListY = EL::LIST_Y, ListWidth = EL::LIST_WIDTH, RowHeight = EL::ROW_H, ListHeight = EL::LIST_HEIGHT;
 }
@@ -368,6 +367,9 @@ FileExplorer::Hit FileExplorer::hitAt(int x, int y, int &row) const
     if (x >= ListX && x < ListX + ListWidth && y >= ListY && y < ListY + ListHeight && !m_busy)
     {
         const bool parent = strcmp(m_path, "/");
+        // Während der Rückfederung liegt über der ersten Zeile ein leerer Streifen, die Division würde ihn auf Zeile 0 runden.
+        if (y - ListY + m_scroll < 0)
+            return Hit::None;
         int index = (y - ListY + m_scroll) / RowHeight;
         if (parent && index == 0)
             return Hit::Up;
@@ -525,7 +527,7 @@ bool FileExplorer::touch(const SdTouch &physical)
 
 void FileExplorer::draw()
 {
-    // Szene in Dialoggröße. Originalpositionen relativ zu (125,65), nativ 1,25-fach (Werte und Originale in SdPlayerLayout::Explorer).
+    // Szene in Dialoggröße, Maße aus SdPlayerLayout::Explorer.
     constexpr int tx = EL::TEXT_X;
     const uint16_t grund = farbe(Rolle::GemGrund), haupttext = farbe(Rolle::GemText);
     m_scene.fillSmoothRoundRect(0, 0, EL::W, EL::H, EL::RADIUS, farbe(Rolle::GemDialogRahmen));

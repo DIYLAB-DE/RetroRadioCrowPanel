@@ -44,11 +44,11 @@ public:
     void drawSmoothGauge(int xc, int yc, float r, float thickness, float angleStart, float angleEnd, float valueMin, float valueMax, float value, uint16_t color, uint16_t colorTrack, bool trackVisible, uint16_t bg);
     /** @brief Zeichnet eine EM11-Anzeige um den Mittelpunkt in Pixeln. level wird auf 0..1 begrenzt, bg ist RGB565. @param rowFrom,rowTo Nur die Zielzeilen rowFrom bis rowTo - 1 zeichnen, rowTo -1 bis zum unteren Rand. So entsteht ein Bild in mehreren Schritten, die Pixel gleichen dem Bild in einem Zug. */
     void drawEm11MagicEye(int xc, int yc, float r, float level, uint16_t bg, int rowFrom = 0, int rowTo = -1);
-    /** @brief Zeichnet eine EM34-Anzeige um den Mittelpunkt in Pixeln. level wird auf 0..1 begrenzt, bg ist RGB565. @param rowFrom,rowTo Zeilenbereich wie bei drawEm11MagicEye. */
+    /** @brief Zeichnet eine EM34-Anzeige um den Mittelpunkt in Pixeln. level wird auf 0..1 begrenzt, bg ist RGB565. @param rowFrom,rowTo Nur die Zielzeilen rowFrom bis rowTo - 1 zeichnen, rowTo -1 bis zum unteren Rand. */
     void drawEm34MagicEye(int xc, int yc, float r, float level, uint16_t bg, int rowFrom = 0, int rowTo = -1);
-    /** @brief Zeichnet eine EM80-Anzeige mit Halbausmaßen in Pixeln. level wird auf 0..1 begrenzt, ring und bg sind RGB565. @param rowFrom,rowTo Zeilenbereich wie bei drawEm11MagicEye. */
+    /** @brief Zeichnet eine EM80-Anzeige mit Halbausmaßen in Pixeln. level wird auf 0..1 begrenzt, ring und bg sind RGB565. @param rowFrom,rowTo Nur die Zielzeilen rowFrom bis rowTo - 1 zeichnen, rowTo -1 bis zum unteren Rand. */
     void drawEm80MagicEye(int xc, int yc, float halfWidth, float halfHeight, float level, uint16_t ring, uint16_t bg, int rowFrom = 0, int rowTo = -1);
-    /** @brief Zeichnet eine EM84-Anzeige mit Halbausmaßen in Pixeln. level wird auf 0..1 begrenzt, ring und bg sind RGB565. @param rowFrom,rowTo Zeilenbereich wie bei drawEm11MagicEye. */
+    /** @brief Zeichnet eine EM84-Anzeige mit Halbausmaßen in Pixeln. level wird auf 0..1 begrenzt, ring und bg sind RGB565. @param rowFrom,rowTo Nur die Zielzeilen rowFrom bis rowTo - 1 zeichnen, rowTo -1 bis zum unteren Rand. */
     void drawEm84MagicEye(int xc, int yc, float halfWidth, float halfHeight, float level, uint16_t ring, uint16_t bg, int rowFrom = 0, int rowTo = -1);
 };
 

@@ -1,7 +1,7 @@
 /** Zugriff auf das CrowPanel über Web Serial und esptool-js. Nur diese Datei kennt die Bibliothek, die Seite arbeitet mit dem Objekt aus verbindeGeraet(). */
 
 import { ESPLoader, Transport } from "./esptool-js/bundle.js";
-import { CH340_KENNUNGEN, CHIP_NAME, FlasherFehler, istCrowPanelAnschluss, pruefeBrowser } from "./kern.js";
+import { CH340_KENNUNGEN, CHIP_NAME, FlasherFehler, istCrowPanelAnschluss, istMobil, pruefeBrowser } from "./kern.js";
 
 const ROM_BAUD = 115200; // Geschwindigkeit des ROM-Bootloaders vor dem Wechsel
 const RESET_MS = 100; // Dauer des Resetpulses über RTS
@@ -20,7 +20,7 @@ export function browserHinweis() {
     firefox: firefox ? Number(firefox[1]) : null,
     serial: "serial" in navigator,
     marken: daten?.brands?.map((marke) => marke.brand) ?? null,
-    mobil: daten?.mobile ?? /Android|iPhone|iPad|iPod/i.test(navigator.userAgent),
+    mobil: istMobil(daten, navigator.userAgent),
   });
 }
 

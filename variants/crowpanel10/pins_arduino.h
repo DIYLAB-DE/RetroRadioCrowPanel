@@ -11,7 +11,7 @@
 static const uint8_t TX = 37;
 static const uint8_t RX = 38;
 
-// I2C an IO45/IO46 mit Touch, Codec ES8311, ADC ES7210, STC8 und den Steckern J11/J13. Die IO-Domäne versorgt LDO4.
+// I2C an IO45/IO46 mit Touch, STC8 und den Steckern J11/J13. Der Schaltplan zeigt dort auch ES8311 und ES7210, am Gerät antworten beide nicht. Die IO-Domäne versorgt LDO4.
 static const uint8_t SDA = 45;
 static const uint8_t SCL = 46;
 

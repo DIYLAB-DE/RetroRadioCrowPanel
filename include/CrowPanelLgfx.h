@@ -5,11 +5,11 @@
 #include <lgfx/v1/platforms/esp32p4/Bus_DSI.hpp>
 #include <lgfx/v1/platforms/esp32p4/Panel_DSI.hpp>
 
-/** @brief EK79007 an MIPI-DSI als M5GFX-Panel. Startet wie esp_lcd_ek79007 2.0.2 von Espressif (Befehlsfolge, dann DPI) und schreibt, anders als Panel_DSI, kein MADCTL und COLMOD: Die Lage kommt aus den Strap-Widerständen des Panels (in H5 ohne Spiegelung bestätigt). */
+/** @brief EK79007 an MIPI-DSI als M5GFX-Panel. Startet wie esp_lcd_ek79007 2.0.2 von Espressif (Befehlsfolge, dann DPI) und schreibt, anders als Panel_DSI, kein MADCTL und COLMOD: Die Lage kommt aus den Strap-Widerständen des Panels (am Gerät ohne Spiegelung bestätigt). */
 class Panel_EK79007 : public lgfx::Panel_DSI
 {
 public:
-    /** @brief Wie Panel_DSI::init, mit eigener Panelfolge. @return true, wenn DPI läuft und der Bildspeicher als Zeilenfeld gebunden ist. */
+    /** @brief Startet DPI, sendet die Befehlsfolge des EK79007 und bindet den Bildspeicher. @return true, wenn DPI läuft und der Bildspeicher als Zeilenfeld gebunden ist. */
     bool init(bool use_reset) override;
 };
 
@@ -20,6 +20,7 @@ public:
     static constexpr int Width = 1024;  ///< Pixel waagerecht, das Panel liegt nativ quer
     static constexpr int Height = 600;  ///< Pixel senkrecht
 
+    /** @brief Stellt Bus, Panel und Hintergrundlicht ein, ohne Hardwarezugriff. Das Display startet erst mit init(). */
     CrowPanelLgfx();
 
 private:

@@ -1,13 +1,13 @@
 #ifndef SETTINGS_DIALOGS_H
 #define SETTINGS_DIALOGS_H
 
-#include "Keyboard.h"
+#include "MessageBox.h"
 #include "WifiList.h"
 #include "UiCanvas.h"
 #include "SettingsLayout.h"
 #include "Thema.h"
 
-/** @brief Tastendefinition aus RetroRadio/Keyboard.h. Text-, Aktions- und Symbolzeiger bleiben Eigentum des Aufrufers. */
+/** @brief Tastendefinition. Text-, Aktions- und Symbolzeiger bleiben Eigentum des Aufrufers. */
 struct SettingsKeyDef
 {
     const char *label;      ///< Beschriftung, UTF-8
@@ -22,8 +22,19 @@ struct SettingsKeyDef
 class SettingsKeyboard
 {
 public:
-    using Mode = Keyboard::Mode;
-    using Result = Keyboard::Result;
+    /** @brief Eingabeart. */
+    enum class Mode : uint8_t
+    {
+        Text,     ///< Beliebiger UTF-8-Text, offen angezeigt, mit Groß- und Sonderzeichenebene
+        Password  ///< Druckbares ASCII, standardmäßig verdeckt, mit Sichtbarkeitstaste
+    };
+    /** @brief Ergebnis einer Berührung. */
+    enum class Result : uint8_t
+    {
+        None,      ///< Eingabe läuft weiter
+        Accepted,  ///< Übernehmen gedrückt, Wert über value() abholen
+        Cancelled  ///< Abbrechen gedrückt
+    };
 
     /** @brief Überschreibt auch bei Zerstörung die temporäre Eingabe. */
     ~SettingsKeyboard()
@@ -31,7 +42,7 @@ public:
         close();
     }
 
-    /** @brief Kopiert Titel und Eingabe nach dem Löschen der vorherigen Eingabe. @param title Gültiger UTF-8-Titel mit höchstens 95 Bytes. @param initial Gültiger UTF-8-Anfangswert innerhalb maxBytes. @param maxBytes Eingabegrenze 1..64 ohne Nullterminator. @param mode Text, Passwort, Zahlen oder PIN. append prüft Zeichenbeschränkungen numerischer Modi. @param language Tastatursprache. @return false bei ungültigen Zeigern, Texten oder Grenzen. Dialog bleibt geschlossen. */
+    /** @brief Kopiert Titel und Eingabe nach dem Löschen der vorherigen Eingabe. @param title Gültiger UTF-8-Titel mit höchstens 95 Bytes. @param initial Gültiger UTF-8-Anfangswert innerhalb maxBytes. @param maxBytes Eingabegrenze 1..64 ohne Nullterminator. @param mode Text oder Passwort. @param language Tastatursprache. @return false bei ungültigen Zeigern, Texten oder Grenzen. Dialog bleibt geschlossen. */
     bool open(const char *title, const char *initial, size_t maxBytes, Mode mode, LangIndex language);
     static constexpr size_t MaxChanges = 4; ///< Größe des Empfangsfelds von drawChanges
     /** @brief Zeichnet Rahmen, Eingabe und Tasten vollständig, nativ in 1024x600. @param canvas Szene mit hergestelltem Hintergrund. Muss für Cursor-Treffertests bis close gültig bleiben. */
@@ -89,7 +100,7 @@ private:
         SYMBOLS_UPPERCASE  ///< Weitere Zeichen
     };
 
-    /** @brief Native Maße, Originalwerte in SettingsLayout::Keyboard. */
+    /** @brief Native Maße aus SettingsLayout::Keyboard. */
     struct Layout
     {
         static constexpr int KEYBOARD_WIDTH = SettingsLayout::Keyboard::W, KEYBOARD_ROWS = 5, MAX_COLS = 16;
@@ -120,7 +131,7 @@ private:
     static const SettingsKeyDef LAYOUT_EN_UPPERCASE[Layout::KEYBOARD_ROWS][Layout::MAX_COLS];
     static const SettingsKeyDef LAYOUT_EN_SYMBOLS_LOWERCASE[Layout::KEYBOARD_ROWS][Layout::MAX_COLS];
     static const SettingsKeyDef LAYOUT_EN_SYMBOLS_UPPERCASE[Layout::KEYBOARD_ROWS][Layout::MAX_COLS];
-    char m_title[96]{}, m_value[65]{};                  ///< Titel, Eingabepuffer für höchstens 64 Bytes samt Terminator
+    char m_title[96]{}, m_value[65]{};                   ///< Titel, Eingabepuffer für höchstens 64 Bytes samt Terminator
     size_t m_limit = 0, m_cursor = 0, m_keyCount = 0;    ///< Maximale Länge in Bytes, Cursorposition als Byteversatz, Zahl der Tasten
     Key m_keys[Layout::KEYBOARD_ROWS * Layout::MAX_COLS]{}; ///< Tasten der aktuellen Ebene
     Mode m_mode = Mode::Text;                            ///< Eingabeart
@@ -143,11 +154,11 @@ private:
     void moveCursor(int direction);
     /** @brief Bestimmt die nächste UTF-8-Cursorposition anhand der Schriftbreite in der zuletzt verwendeten Zeichenfläche. */
     size_t cursorFromTouch(int x) const;
-    /** @brief Liefert das Eingabefeld mit Platz für die Sichtbarkeitstaste im Passwort- und PIN-Modus. */
+    /** @brief Liefert das Eingabefeld mit Platz für die Sichtbarkeitstaste im Passwortmodus. */
     SettingsUi::Rect inputRect() const;
     /** @brief Liefert die Schließen-Taste. */
     static SettingsUi::Rect closeRect();
-    /** @brief Liefert die Sichtbarkeitstaste im Passwort- und PIN-Modus. */
+    /** @brief Liefert die Sichtbarkeitstaste des Passwortmodus. */
     SettingsUi::Rect eyeRect() const;
     /** @brief Zeichnet Titel- oder Fehlerzeile über ihren Grund. @return Bereich der Zeile. */
     SettingsUi::Rect drawTitle(UiCanvas &canvas) const;
@@ -161,7 +172,7 @@ private:
     bool symbolState() const;
 };
 
-/** @brief WLAN-Auswahl mit fünf sichtbaren Zeilen, Scan und Speicherung erfolgen außerhalb des Dialogs. */
+/** @brief Auswahl gefundener WLAN-Netze oder Bluetooth-Geräte mit fünf sichtbaren Zeilen. Suche und Speicherung erfolgen außerhalb des Dialogs. */
 class SettingsWifiList
 {
 public:
@@ -176,7 +187,7 @@ public:
         Networks, ///< WLAN-Netze
         Devices   ///< Bluetooth-Geräte, Name im Feld ssid, ohne Schloss
     };
-    /** @brief Setzt die Auswahl (nativ 625x375 mittig, Original 500x300 bei 150,90) auf den Zustand Scanning. Der Aufrufer startet die Suche. */
+    /** @brief Setzt die Auswahl (625x375, mittig) auf den Zustand Scanning. Der Aufrufer startet die Suche. */
     void open(LangIndex language, Kind kind = Kind::Networks);
     /** @brief Kopiert bis zu 24 Einträge und sortiert stabil nach absteigendem RSSI. Gleich starke behalten ihre Reihenfolge. @param networks Array mit count Einträgen und gültigen, nicht leeren UTF-8-SSIDs. @param count Anzahl 0..24. Bei 0 darf networks nullptr sein. @param more Kennzeichnet weitere nicht übergebene Scanergebnisse. @return false bei ungültiger Anzahl, fehlendem Array oder ungültiger SSID. Bisherige Liste bleibt erhalten. */
     bool setNetworks(const Network *networks, size_t count, bool more);
@@ -200,7 +211,7 @@ public:
         return {SettingsLayout::Networks::X, SettingsLayout::Networks::Y, SettingsLayout::Networks::W, SettingsLayout::Networks::H};
     }
 
-    /** @brief Wählt eine Listenzeile auf Press. OK bestätigt auf Press den gewählten Index. Move scrollt nach mehr als acht Pixeln Bewegung in 54-Pixel-Zeilenschritten. @param phase Zentrale Kontaktphase nach update. @param x Displaykoordinate X. @param y Displaykoordinate Y. @return Auswahl, Abbruch oder erneute Scananforderung. Sonst keine Aktion. */
+    /** @brief Wählt eine Listenzeile auf Press. OK bestätigt auf Press den gewählten Index. Move scrollt nach mehr als sechs Pixeln Bewegung in Schritten von einer Zeile (45 Pixel). @param phase Zentrale Kontaktphase nach update. @param x Displaykoordinate X. @param y Displaykoordinate Y. @return Auswahl, Abbruch oder erneute Scananforderung. Sonst keine Aktion. */
     Result touch(SettingsUi::TouchPhase phase, int x, int y);
     /** @brief Aktualisiert die Zeitbasis für Startupschutz und Scan-Sperrzeit. */
     void update(uint32_t now);
@@ -282,7 +293,7 @@ public:
 private:
     char m_title[96]{}, m_message[384]{}, m_buttons[3][48]{}, m_loading[96]{}; ///< Titel, beide Absätze, Tastentexte, Wartetext
     size_t m_count = 0;                                  ///< Zahl der Tasten
-    SettingsUi::Rect m_bounds{262, 175, 500, 250}; ///< Nativ mittig, Original 200,140,400,200
+    SettingsUi::Rect m_bounds{262, 175, 500, 250}; ///< Mittig
     mutable SettingsUi::Rect m_buttonRects[3]{};         ///< Tastenflächen, von draw berechnet
     mutable bool m_layoutValid = false;                  ///< m_buttonRects ist berechnet
     bool m_active = false, m_contact = false, m_pending = false; ///< Geöffnet. Kontakt läuft. Wartetext gesetzt, Tasten gesperrt
@@ -351,7 +362,7 @@ public:
 
 private:
     char m_title[64]{}, m_message[128]{};                ///< Titel und Nachricht
-    SettingsUi::Rect m_bounds{(SettingsLayout::WIDTH - SettingsLayout::Progress::W) / 2, (SettingsLayout::HEIGHT - SettingsLayout::Progress::H) / 2, SettingsLayout::Progress::W, SettingsLayout::Progress::H}; ///< Original 200,140,400,200
+    SettingsUi::Rect m_bounds{(SettingsLayout::WIDTH - SettingsLayout::Progress::W) / 2, (SettingsLayout::HEIGHT - SettingsLayout::Progress::H) / 2, SettingsLayout::Progress::W, SettingsLayout::Progress::H};
     bool m_active = false, m_autoCenter = true;          ///< Geöffnet, mittig in der Szene
     int m_progress = 0, m_animation = 0, m_segmentWidth = SettingsLayout::Progress::SEGMENT, m_gapWidth = SettingsLayout::Progress::SEGMENT_GAP; ///< Fortschritt 0..100 oder -1 unbestimmt. Animationsstand 0..100. Segment- und Lückenbreite in Pixeln
     uint32_t m_animationTime = 0;                        ///< Zeit des letzten Animationsschritts in ms

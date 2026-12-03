@@ -261,7 +261,7 @@ namespace WebValidation
         static constexpr uint32_t FirstLockMs = 60000;    ///< Sperre beim ersten Fehlversuch über FreeFailures, verdoppelt sich mit jedem weiteren
         static constexpr uint32_t MaxLockMs = 3600000;    ///< Obergrenze der Sperre
 
-        /** @brief @return Wartezeit in ms bis zum nächsten zulässigen Versuch, 0 wenn er jetzt erlaubt ist. */
+        /** @brief Liefert die Wartezeit in ms bis zum nächsten zulässigen Versuch, 0 wenn er jetzt erlaubt ist. */
         uint64_t remaining(uint64_t now) const
         {
             return now < m_until ? m_until - now : 0;
@@ -292,7 +292,7 @@ namespace WebValidation
             m_until = now + SpacingMs;
         }
 
-        /** @brief @return Fehlversuche seit der letzten erfolgreichen Anmeldung. */
+        /** @brief Liefert die Fehlversuche seit der letzten erfolgreichen Anmeldung. */
         unsigned failures() const
         {
             return m_failures;

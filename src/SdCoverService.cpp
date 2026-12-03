@@ -9,7 +9,7 @@
 
 namespace
 {
-    constexpr int CoverW = SdPlayerLayout::Cover::W, CoverH = SdPlayerLayout::Cover::H; ///< Natives Coverfeld, Original 230x220
+    constexpr int CoverW = SdPlayerLayout::Cover::W, CoverH = SdPlayerLayout::Cover::H; ///< Natives Coverfeld
     constexpr size_t MaxCoverBytes = 1000000;                                                   ///< Größte Bilddatei bzw. eingebettete Bildlänge, Größe von m_coverBytes. In Bedienungstexten 1 MB
     constexpr char FolderCoverName[] = "folder.jpg";                                            ///< Ordnerbild im Titelordner. FATFS vergleicht Namen ohne Beachtung der Groß- und Kleinschreibung, Folder.JPG passt ebenso
 

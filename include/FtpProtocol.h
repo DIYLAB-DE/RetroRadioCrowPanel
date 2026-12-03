@@ -18,7 +18,7 @@ namespace FtpProtocol
     constexpr size_t PasswordLength = 12;              ///< Länge eines erzeugten Passworts
     constexpr size_t PasswordCapacity = 16;            ///< Puffer für ein Passwort bis 15 Zeichen samt Nullbyte
     constexpr size_t MaxLine = 512;                    ///< Längste angenommene Befehlszeile ohne CRLF in Byte
-    constexpr size_t MaxPath = 255;                    ///< Längster Kartenpfad in Byte wie im Webportal (WebValidation::path)
+    constexpr size_t MaxPath = 255;                    ///< Längster Kartenpfad in Byte, WebValidation::path prüft dieselbe Grenze
     constexpr uint32_t LoginTimeoutMs = 30000;         ///< Frist von der Verbindung bis zur Anmeldung
     constexpr uint32_t IdleTimeoutMs = 300000;         ///< Trennung nach so langer Zeit ohne Befehl
     constexpr uint32_t DataConnectTimeoutMs = 15000;   ///< Wartezeit auf die Datenverbindung nach PASV/EPSV und dem Übertragungsbefehl
@@ -27,7 +27,7 @@ namespace FtpProtocol
     constexpr uint32_t LeaseRetryMs = 50;              ///< Abstand dieser Wiederholungen
     constexpr uint32_t UploadSettleMs = 100;           ///< Nach dem Ende des Datenstroms so lange auf ABOR oder die Trennung des Steuerkanals achten, bevor ein Upload als vollständig gilt
     constexpr unsigned MaxLoginFailures = 3;           ///< Fehlversuche je Verbindung bis zur Trennung
-    constexpr size_t UploadBlock = 4096;               ///< Größter Schreibauftrag eines Uploads. Wie die Blöcke des Webuploads. SD-Karte (Slot 0) und C6 (Slot 1) teilen den SDMMC-Controller, ein langer Schreibvorgang staut die WLAN-Pakete beim C6 zu großen Stößen
+    constexpr size_t UploadBlock = 4096;               ///< Größter Schreibauftrag eines Uploads, gleich groß wie die Blöcke des Webuploads. SD-Karte (Slot 0) und C6 (Slot 1) teilen den SDMMC-Controller, ein langer Schreibvorgang staut die WLAN-Pakete beim C6 zu großen Stößen
     constexpr size_t ListBatch = 16;                   ///< Höchstens so viele Einträge liefert ein Listenauftrag des Dienstworkers
     constexpr size_t ListReads = 64;                   ///< Höchstens so viele Ordnereinträge liest ein Listenauftrag, auch wenn er viele davon überspringt
     constexpr size_t TreeStepEntries = 16;             ///< Höchstens so viele Einträge zählt oder löscht ein Schritt der Baumarbeit, damit der Dienstworker zwischen den Schritten andere Aufträge bedient

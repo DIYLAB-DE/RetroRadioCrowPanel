@@ -1,6 +1,5 @@
 #include "Strings_mainscreen.h"
 
-// Wochentage und Monate selektiv aus DIYLAB-DE/RetroRadio, ea4229a34fb39faaff23619092cf09cafb8c51cf, Strings_common.cpp. GPL-3.0, siehe referenz/RetroRadio-LICENSE.
 namespace
 {
     constexpr const char *Texts[][2] = {

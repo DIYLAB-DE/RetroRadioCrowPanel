@@ -4,7 +4,7 @@
 #include "FtpProtocol.h"
 #include "WebValidation.h"
 
-/** @brief Umgebung einer FTP-Sitzung: Steuer- und Datenkanal, Kartensperre, Kartenaufträge und Zeit. Im Gerät ist das FtpService, in Tests eine Attrappe. Alle Aufrufe kommen aus dem Task der Sitzung. */
+/** @brief Umgebung einer FTP-Sitzung: Steuer- und Datenkanal, Kartensperre, Kartenaufträge und Zeit. Im Gerät ist das FtpService, ein Test ohne Gerät kann eine Attrappe einsetzen. Alle Aufrufe kommen aus dem Task der Sitzung. */
 class FtpEnvironment
 {
 public:
@@ -65,7 +65,7 @@ public:
     virtual bool accept() = 0;
     /** @brief Sendet length Byte gedrosselt auf dem Datenkanal. @param sent Gesendete Byte, bei Ok length. @param interruptible Bei stockendem Datenkanal und Eingang auf dem Steuerkanal mit Control zurückkehren. */
     virtual Data send(const uint8_t *data, size_t length, size_t &sent, bool interruptible) = 0;
-    /** @brief Liest bis capacity Byte vom Datenkanal. @param received Gelesene Byte, 0 mit Ok heißt Ende des Datenstroms. @param interruptible Wie bei send(). @return Radio, sobald uploadAllowed() Radio meldet. Memory, wenn uploadAllowed() zu lange Memory meldet. */
+    /** @brief Liest bis capacity Byte vom Datenkanal. @param received Gelesene Byte, 0 mit Ok heißt Ende des Datenstroms. @param interruptible Bei stockendem Datenkanal und Eingang auf dem Steuerkanal mit Control zurückkehren. @return Radio, sobald uploadAllowed() Radio meldet. Memory, wenn uploadAllowed() zu lange Memory meldet. */
     virtual Data receive(uint8_t *data, size_t capacity, size_t &received, bool interruptible) = 0;
     /** @brief Meldet, ob Uploaddaten angenommen werden können. STOR beginnt sonst nicht. Ein Radiostream schließt Uploads aus: Gleichzeitig mit Kartenschreiben ließ er die Empfangspuffer von esp_hosted so wachsen, dass im internen DMA-Speicher nach 18 bis 100 MB kein zusammenhängender Block für den nächsten Wachstumsschritt mehr frei war. Ohne Radio seit dem Start reichte der Block nach 150 MB noch. */
     virtual Upload uploadAllowed() = 0;

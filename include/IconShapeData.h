@@ -3,9 +3,7 @@
 
 #include "IconShapes.h"
 
-// Die drei MainScreen-Symbole wurden mit dem früheren Skript scripts/importiere_symbolformen.py (Stand Commit e873c9b) erzeugt, Stumm- und Ordnersymbole kamen später aus derselben Quelle hinzu.
-// Quelle: DIYLAB-DE/RetroRadio, ea4229a34fb39faaff23619092cf09cafb8c51cf, include/IconShapeData.h.
-// Radio und Konfiguration: Phosphor Icons thin (MIT). Player: Eigenmaterial des Projektinhabers.
+// Radio und Konfiguration: Phosphor Icons thin (MIT). Player: eigenes Material des Projekts.
 // Unveränderte Koordinaten, Punkttabelle und Indizes auf die drei verwendeten Symbole reduziert.
 /*
 MIT License

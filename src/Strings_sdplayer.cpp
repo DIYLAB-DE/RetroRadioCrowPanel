@@ -1,7 +1,5 @@
 #include "Strings_sdplayer.h"
 
-// Texte der Titelliste, des Dateidialogs und der Dialoge selektiv aus DIYLAB-DE/RetroRadio, ea4229a34fb39faaff23619092cf09cafb8c51cf, SdUiStrings.h/SdUiStrings.cpp. GPL-3.0, siehe referenz/RetroRadio-LICENSE.
-// Die Status- und Fehlertexte für den zentralen Dienstvertrag (AppServices) stammen nicht aus RetroRadio.
 namespace
 {
     /** @brief Texte in der Reihenfolge von SdPlayerKey. Spalte 0 Deutsch, Spalte 1 Englisch. */

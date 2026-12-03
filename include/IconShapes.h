@@ -3,7 +3,6 @@
 
 #include <cstdint>
 
-// Selektiver Import aus DIYLAB-DE/RetroRadio, ea4229a34fb39faaff23619092cf09cafb8c51cf. GPL-3.0, siehe referenz/RetroRadio-LICENSE.
 /** @brief Symbole für MainScreen, Stummschaltung und Dateiauswahl. */
 enum class IconId : uint8_t
 {
