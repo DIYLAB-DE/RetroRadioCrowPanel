@@ -42,11 +42,11 @@ export const TEXTE = {
     "ziel.hinweis": "Das CrowPanel wartet im Download-Modus, der Bildschirm ist dunkel. „Abbrechen“ startet es unverändert neu.",
 
     "fertig.titel": "Fertig",
-    "fertig.text": "RetroRadioCrowPanel {version} ist installiert und geprüft. Das CrowPanel startet neu und zeigt den Sperrbildschirm.",
+    "fertig.text": "RetroRadioCrowPanel {version} ist installiert und geprüft. Das CrowPanel startet neu und zeigt den Sperrbildschirm, bei ausgeschalteter PIN-Sperre das Hauptmenü.",
     "fertig.betrieb": "Das CrowPanel läuft am USB-Anschluss des Rechners weiter. Ein USB-Netzteil an USB2.0 ist nur nötig, wenn der Rechner zu wenig Strom liefert (der Bildschirm bleibt dunkel oder das Radio startet von selbst neu) oder wenn das Radio ohne Rechner laufen soll.",
 
     "fehler.titel": "Das hat nicht geklappt",
-    "fehler.keinAnschluss": "Kein Anschluss gewählt. Erscheint in der Auswahl kein Anschluss, steckt das Kabel nicht in UART0, POWER ist aus, das Kabel ist ein reines Ladekabel oder der Treiber für den CH340 fehlt.",
+    "fehler.keinAnschluss": "Kein Anschluss gewählt. Erscheint in der Auswahl kein Anschluss, steckt das Kabel nicht in UART0, POWER ist aus, das Kabel ist ein reines Ladekabel oder der Treiber für den CH340 fehlt. Für Chrome aus Flatpak unter Linux steht die Abhilfe unten.",
     "fehler.falscherAnschluss": "Der gewählte Anschluss gehört nicht zu einem CrowPanel. Er wurde nicht geöffnet, an dem Gerät daran wurde nichts verändert. Bitte den Anschluss des Kabels an UART0 wählen.",
     "fehler.verbindung": "Das Gerät antwortet nicht. Andere Programme schließen, die den Anschluss belegen. Hilft das nicht, BOOT gedrückt halten, RST kurz drücken, BOOT loslassen und erneut verbinden.",
     "fehler.falscherChip": "Gefunden wurde ein {chip}, kein ESP32-P4. Nichts geschrieben, das Gerät startet unverändert neu.",
@@ -62,6 +62,7 @@ export const TEXTE = {
 
     "hilfe.titel": "Wenn etwas nicht klappt",
     "hilfe.anschluss": "Kein Anschluss in der Auswahl: Datenkabel statt Ladekabel verwenden, Buchse UART0, Schalter POWER an. Unter Windows und macOS kann der Treiber für den CH340 fehlen, unter Linux die Berechtigung für serielle Anschlüsse.",
+    "hilfe.flatpak": "Kein Anschluss mit Chrome aus Flatpak unter Linux: Diesem Chrome fehlt ein Leserecht. Chrome über das Menü ganz beenden und im Terminal so starten:",
     "hilfe.boot": "Das Gerät antwortet nicht: BOOT gedrückt halten, RST kurz drücken, BOOT loslassen, dann erneut verbinden.",
     "hilfe.dunkel": "Der Bildschirm bleibt nach einem Abbruch dunkel: RST drücken oder POWER aus- und wieder einschalten.",
     "hilfe.v2": "Platinenstand V2.0 (Aufdruck auf der Platine): Er hat einen anderen Tonweg und wird noch nicht unterstützt. Die Seite erkennt solche Geräte am Chip und schreibt nichts.",
@@ -115,11 +116,11 @@ export const TEXTE = {
     "ziel.hinweis": "The CrowPanel is waiting in download mode, its screen is dark. “Cancel” restarts it unchanged.",
 
     "fertig.titel": "Done",
-    "fertig.text": "RetroRadioCrowPanel {version} is installed and verified. The CrowPanel restarts and shows the lock screen.",
+    "fertig.text": "RetroRadioCrowPanel {version} is installed and verified. The CrowPanel restarts and shows the lock screen, or the main menu if the PIN lock is turned off.",
     "fertig.betrieb": "The CrowPanel keeps running on the USB port of the computer. A USB power supply at USB2.0 is only needed if the computer delivers too little power (the screen stays dark or the radio restarts by itself) or if the radio is to run without a computer.",
 
     "fehler.titel": "That did not work",
-    "fehler.keinAnschluss": "No port selected. If the list shows no port, the cable is not in UART0, POWER is off, the cable is a charging-only cable or the driver for the CH340 is missing.",
+    "fehler.keinAnschluss": "No port selected. If the list shows no port, the cable is not in UART0, POWER is off, the cable is a charging-only cable or the driver for the CH340 is missing. For Chrome from Flatpak on Linux, see the remedy below.",
     "fehler.falscherAnschluss": "The selected port does not belong to a CrowPanel. It was not opened, nothing was changed on the device behind it. Please choose the port of the cable at UART0.",
     "fehler.verbindung": "The device does not answer. Close other programs that use the port. If that does not help, hold BOOT, press RST briefly, release BOOT and connect again.",
     "fehler.falscherChip": "Found a {chip}, not an ESP32-P4. Nothing was written, the device restarts unchanged.",
@@ -135,6 +136,7 @@ export const TEXTE = {
 
     "hilfe.titel": "If something goes wrong",
     "hilfe.anschluss": "No port in the list: use a data cable instead of a charging cable, the UART0 socket, POWER switched on. On Windows and macOS the driver for the CH340 may be missing, on Linux the permission for serial ports.",
+    "hilfe.flatpak": "No port with Chrome from Flatpak on Linux: this Chrome lacks a read permission. Quit Chrome completely from its menu and start it in a terminal like this:",
     "hilfe.boot": "The device does not answer: hold BOOT, press RST briefly, release BOOT, then connect again.",
     "hilfe.dunkel": "The screen stays dark after an abort: press RST or switch POWER off and on again.",
     "hilfe.v2": "Board version V2.0 (printed on the board): it has a different audio path and is not supported yet. The page recognises such devices by their chip and writes nothing.",
