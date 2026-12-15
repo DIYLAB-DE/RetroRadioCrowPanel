@@ -10,11 +10,11 @@ Das Haus unten rechts führt aus jeder Anwendung zurück ins Hauptmenü. In Radi
 
 Ein kurzer Tipp wählt eine Taste oder ein Feld. Listen lassen sich mit dem Finger verschieben. Ein längerer Druck oder Wischen hat nur an den jeweils beschriebenen Stellen eine Zusatzfunktion. Eingabedialoge besitzen eigene Bestätigungs- und Abbruchmöglichkeiten.
 
-Die Bilder dieser Anleitung stammen vom 10.1- und vom 7-Zoll. Auf allen drei Größen sieht alles gleich aus, nur verschieden groß.
+Die Bilder dieser Anleitung stammen vom 10.1-, vom 9- und vom 7-Zoll. Auf allen drei Größen sieht alles gleich aus, nur verschieden groß.
 
 ## Radio, SD-Player und Weboberfläche
 
-- [Radio und Musik](Radio-und-Musik.md): Sender, Favoriten, Klang, alle acht Visualisierungen, vier magische Augen, Sleep-Timer, Dateiauswahl, Cover, Kassetten und Wiederholung.
+- [Radio und Musik](Radio-und-Musik.md): Sender, Favoriten, Klang, alle acht Visualisierungen, vier magische Augen, Sleep-Timer, Dateiauswahl, Cover, Kassetten, Wiederholung und Zufallswiedergabe.
 - [Weboberfläche](Weboberfläche.md): Bedienung und Verwaltung im Browser, einschließlich Senderpflege, Sortieren der 70 Senderplätze, Farben, SD-Dateien und FTP.
 
 ## Einstellungen

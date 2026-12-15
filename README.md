@@ -47,13 +47,13 @@ Herstellerangaben von Elecrow, Stand 14.11.2026. Die letzte Zeile nennt, was mit
 | Hersteller | [Shop](https://www.elecrow.com/crowpanel-advanced-7inch-esp32-p4-hmi-ai-display-1024x600-ips-touch-screen-with-wifi-6-compatible-with-arduino-lvgl-micropython.html), [Wiki](https://www.elecrow.com/wiki/CrowPanel_Advanced_7inch_ESP32-P4_HMI_AI_Display_1024x600_IPS_Touch_Screen_with_WiFi6_Compatible_with_ArduinoLVGL.html), [GitHub](https://github.com/Elecrow-RD/CrowPanel-Advanced-7inch-ESP32-P4-HMI-AI-Display-1024x600-IPS-Touch-Screen) | [Shop](https://www.elecrow.com/crowpanel-advanced-9inch-esp32-p4-hmi-ai-display-1024x600-ips-touch-screen-wifi-6-support.html), [Wiki](https://www.elecrow.com/wiki/CrowPanel_Advanced_9inch_ESP32-P4_HMI_AI_Display_1024x600_IPS.html), [GitHub](https://github.com/Elecrow-RD/CrowPanel-Advanced-9inch-ESP32-P4-HMI-AI-Display-1024x600-IPS-Touch-Screen) | [Shop](https://www.elecrow.com/crowpanel-advanced-10-1inch-esp32-p4-hmi-ai-display-1024x600-ips-touch-screen-wifi-6.html), [Wiki](https://www.elecrow.com/wiki/CrowPanel_Advanced_10.1inch_ESP32-P4_HMI_AI_Display_1024x600_IPS.html), [GitHub](https://github.com/Elecrow-RD/CrowPanel-Advanced-10.1inch-ESP32-P4-HMI-AI-Display-1024x600-IPS-Touch-Screen) |
 | Mit RetroRadioCrowPanel geprüft | Platine V1.2, ESP32-P4 Revision 1.3 | Platine V1.2, ESP32-P4 Revision 1.3 | Platine V1.2, ESP32-P4 Revision 1.3 |
 
-Weil alle drei 1024 x 600 Pixel haben, sieht die Oberfläche auf jedem Gerät gleich aus, nur verschieden groß. Das 7-Zoll zeigt sie am feinsten. Die Bilder dieser Dokumentation stammen vom 10.1- und vom 7-Zoll und gelten für alle drei.
+Weil alle drei 1024 x 600 Pixel haben, sieht die Oberfläche auf jedem Gerät gleich aus, nur verschieden groß. Das 7-Zoll zeigt sie am feinsten. Die Bilder dieser Dokumentation stammen vom 10.1-, vom 9- und vom 7-Zoll und gelten für alle drei.
 
 ## Radio und Musik
 
 Das Internetradio zeigt 70 Senderplätze auf einer nachgebildeten Analogskala mit beweglichem Zeiger. Favoriten erleichtern die Auswahl der Lieblingssender. Vier magische Augen und acht Visualisierungen begleiten die Wiedergabe, das magische Auge zeigt im Stand die Stärke des WLAN-Empfangs. Lautstärke, Balance und Klang stellst Du direkt am Drehknopf und an den Schiebereglern ein.
 
-Der SD-Player spielt Musik von der eingelegten microSD-Karte. Ordnerauswahl, Playlist mit Titel- und Listenwiederholung, Coveranzeige und acht animierte Kassetten gehören zur Bedienoberfläche.
+Der SD-Player spielt Musik von der eingelegten microSD-Karte. Ordnerauswahl, Playlist mit Titel- und Listenwiederholung, Zufallswiedergabe über die ganze Karte, Coveranzeige und acht animierte Kassetten gehören zur Bedienoberfläche.
 
 Über die Weboberfläche im lokalen Netzwerk bedienst Du das Radio, pflegst und sortierst die Sender, verwaltest die Dateien auf der SD-Karte und wählst Thema und Farben. Zur Dateiübertragung steht auch FTP zur Verfügung.
 
@@ -67,7 +67,7 @@ Der SD-Player spielt Musik von der eingelegten microSD-Karte. Ordnerauswahl, Pla
 | --- | --- |
 | Hauptmenü | Große Uhr mit Datum, WLAN-Anzeige und den drei Symbolen für Radio, SD-Player und Einstellungen. |
 | Radio | Internetradio mit Analogskala, Favoriten, magischem Auge, Visualisierungen und Sleep-Timer. |
-| SD-Player | Musik von der microSD-Karte mit Kassettenansicht, Cover, Playlist und Wiederholung. |
+| SD-Player | Musik von der microSD-Karte mit Kassettenansicht, Cover, Playlist, Wiederholung und Zufallswiedergabe. |
 | Einstellungen | WLAN, Zeit, Zeitfenster, Sprache, PIN-Sperre, Klang, Anzeige, Thema, Bildschirm und Geräteinformationen. |
 | Weboberfläche | Fernbedienung, Senderpflege, Systemeinstellungen, Farben, Dateimanager mit FTP und Bildschirmaufnahme im Browser. |
 

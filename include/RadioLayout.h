@@ -83,6 +83,7 @@ namespace RadioLayout
         constexpr int CODEC_W = 54;
         constexpr int CODEC_H = STEREO_H;
         constexpr int CODEC_BADGE_H = 23;    ///< Höhe der Marke
+        constexpr int CODEC_TEXT_DY = 1;     ///< Schrift unter der Markenmitte, weil MC_DATUM die Unterlänge mitzählt. Die Großbuchstaben stehen so mittig
         constexpr int CODEC_BADGE_PAD = 10;  ///< Zusatzbreite zum Text
     }
 

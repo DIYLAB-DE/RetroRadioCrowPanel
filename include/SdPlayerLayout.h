@@ -84,12 +84,13 @@ namespace SdPlayerLayout
     namespace Details
     {
         constexpr int TEXT_X = 10;
-        constexpr int LINE1_Y = 8;
-        constexpr int LINE2_Y = 33;
+        constexpr int LINE1_Y = 3;        ///< Oberkante des Schriftfelds, die Großbuchstaben beginnen 5 px tiefer. Beide Zeilen stehen so mittig im Infofeld
+        constexpr int LINE2_Y = 28;
         constexpr int TEXT_W = 268;
         constexpr int TEXT_W_PLAYING = 265;
         constexpr int BADGE_Y = 29;
         constexpr int BADGE_H = 23;
+        constexpr int BADGE_TEXT_DY = 1;  ///< Schrift unter der Kästchenmitte, weil MC_DATUM die Unterlänge mitzählt. Die Großbuchstaben stehen so mittig
         constexpr int BADGE_PAD = 10;
         constexpr int BADGE_GAP = 3;
         constexpr int BADGE_RIGHT = 6;    ///< Abstand zum rechten Rand
@@ -134,16 +135,17 @@ namespace SdPlayerLayout
         constexpr int LINE = RL::Footer::LINE;
     }
 
-    /** @brief Vier Symboltasten rechts unten im Raster der Radiotasten X1 bis X4, alle so breit wie das Haus. */
+    /** @brief Fünf Symboltasten rechts unten im Raster der Radiotasten X0 bis X4, alle so breit wie das Haus. */
     namespace Buttons
     {
         constexpr int Y = RL::Buttons::Y;
         constexpr int H = RL::Buttons::H;
-        constexpr int W = RL::Buttons::W;         ///< 56
-        constexpr int POWER_X = RL::Buttons::X4;  ///< 968
-        constexpr int RESET_X = RL::Buttons::X3;  ///< 899
-        constexpr int CLEAR_X = RL::Buttons::X2;  ///< 830
-        constexpr int BROWSE_X = RL::Buttons::X1; ///< 761
+        constexpr int W = RL::Buttons::W;          ///< 56
+        constexpr int POWER_X = RL::Buttons::X4;   ///< 968
+        constexpr int RESET_X = RL::Buttons::X3;   ///< 899
+        constexpr int CLEAR_X = RL::Buttons::X2;   ///< 830
+        constexpr int BROWSE_X = RL::Buttons::X1;  ///< 761
+        constexpr int SHUFFLE_X = RL::Buttons::X0; ///< 692, Zufallswiedergabe auf dem Platz der Favoritentaste im Radio
     }
 
     /** @brief Dateidialog mittig. Alle Innenmaße relativ zur linken oberen Ecke. */

@@ -228,8 +228,9 @@ bool Visualizer::init(Gfx &tft, const VisualizerGeometry &geometry)
     {
         const auto &o = CONFIG_RETRORADIO;
         const int size = gx(o.posX + o.size) - gx(o.posX);
-        const int barX = size * 5 / 126;
         const int barW = gl(o.corrBarW);
+        // Der Korrelationsbalken liegt mittig unter der senkrechten Achse, seine Nullmarke corrCenter fällt so auf center
+        const int barX = size / 2 - barW / 2;
         m_gonio = {static_cast<int16_t>(gx(o.posX)), static_cast<int16_t>(gy(o.posY)), static_cast<uint8_t>(size), static_cast<uint8_t>(size / 2),
                    static_cast<uint8_t>(gl(o.scale)), static_cast<uint8_t>(gl(o.corrBarY)), static_cast<uint8_t>(barW),
                    static_cast<uint8_t>(barX + barW / 2), static_cast<uint8_t>(gl(o.corrRange))};
@@ -2152,13 +2153,14 @@ void Visualizer::drawGonioStaticElements(Gfx_Sprite *spr, const GonioConfig &cfg
         spr->drawLine(crossEnd + o, crossPad, crossPad + o, crossEnd, grid);
     }
 
-    // Die unterbrochenen Balken lassen die Mitte frei
+    // Die gestrichelten Achsen liegen mittig auf cfg.center, dem Ruhepunkt der Punktwolke und dem Schnittpunkt der Diagonalen. Die Striche laufen im Raster von der Mitte aus, damit die freie Mitte beidseitig gleich lang ist.
     const int16_t midStart = cfg.size * 57 / 126;
     const int16_t midEnd = cfg.size * 69 / 126;
-    const int16_t barPos = cfg.size * 61 / 126;
     const int16_t barLen = cfg.size * 3 / 126;
+    const int16_t barPos = cfg.center - barLen / 2;
+    const int16_t dashStep = gl(5);
 
-    for (int16_t i = 0; i < cfg.size; i += gl(5))
+    for (int16_t i = cfg.center % dashStep; i < cfg.size; i += dashStep)
     {
         if (i < midStart || i > midEnd)
         {
@@ -2171,16 +2173,23 @@ void Visualizer::drawGonioStaticElements(Gfx_Sprite *spr, const GonioConfig &cfg
     const int16_t labelTop = cfg.size * 12 / 126;
     const int16_t labelMidY = cfg.size * 5 / 126;
     spr->drawString("L", cfg.size * 14 / 126, labelTop);
-    spr->drawString("M", cfg.center - gl(5), labelMidY);
     spr->drawString("R", cfg.size * 107 / 126, labelTop);
 
     spr->setTextColor(farbe(Rolle::VisGonioInfoTitel), ground);
     const int16_t labelBottom = (cfg.size * 107 / 126) - gl(2);
     spr->drawString("-1", cfg.size * 5 / 126, labelBottom);
-    spr->drawString("0", cfg.corrCenter - gl(3), labelBottom);
     spr->drawString("+1", (cfg.size * 107 / 126) - gl(1), labelBottom);
 
-    const int16_t barX = cfg.size * 5 / 126;
+    // M und 0 gehören zur senkrechten Achse und stehen mittig über cfg.center und cfg.corrCenter, die beide auf derselben Spalte liegen. Ihre Glyphen sind gerade breit und können nicht genau auf der 1 px breiten Achse sitzen, 1 px rechts der rechnerischen Mitte wirken sie am Gerät mittig.
+    constexpr int16_t axisLabelDx = 1;
+    spr->setTextDatum(textdatum_t::top_center);
+    spr->setTextColor(farbe(Rolle::VisGonioInfoText), ground);
+    spr->drawString("M", cfg.center + axisLabelDx, labelMidY);
+    spr->setTextColor(farbe(Rolle::VisGonioInfoTitel), ground);
+    spr->drawString("0", cfg.corrCenter + axisLabelDx, labelBottom);
+    spr->setTextDatum(textdatum_t::top_left);
+
+    const int16_t barX = cfg.corrCenter - cfg.corrBarW / 2;
     const int16_t barH = cfg.size * 5 / 126;
     spr->fillRect(barX, cfg.corrBarY, cfg.corrBarW, barH, grid);
     lineV(spr, cfg.corrCenter, cfg.corrBarY, barH, farbe(Rolle::VisKorrelationMitte));

@@ -20,7 +20,7 @@ Die Herkunft steht zentral hier. Die Kommentare im Quellcode beschreiben den vor
 | --- | --- | --- |
 | RetroRadioCrowPanel | DIYLAB-DE, GPL-3.0 | [GPLv3](../LICENSE) |
 | Übernommene Teile aus RetroRadio | Radio, SD-Player, Hauptmenü, Einstellungen, Visualisierungen, Weboberfläche, Schriften und Bilder aus DIYLAB-DE/RetroRadio, GPL-3.0 | [Lizenz des Quellprojekts](../referenz/RetroRadio-LICENSE) |
-| audio-lite | Veränderte Fassung von Wolle/schreibfaul1s ESP32-audioI2S 3.4.7, GPL-3.0 | Wird von PlatformIO als [DIYLAB-DE/audio-lite](https://github.com/DIYLAB-DE/audio-lite/tree/v0.2.0) 0.2.0 geladen: [Herkunft](https://github.com/DIYLAB-DE/audio-lite/blob/v0.2.0/docs/PROVENANCE.md), [Änderungen](https://github.com/DIYLAB-DE/audio-lite/blob/v0.2.0/docs/UPSTREAM.md), [Lizenzen](https://github.com/DIYLAB-DE/audio-lite/blob/v0.2.0/docs/LICENSES.md) |
+| audio-lite | Veränderte Fassung von Wolle/schreibfaul1s ESP32-audioI2S 3.4.7, GPL-3.0 | Wird von PlatformIO als [DIYLAB-DE/audio-lite](https://github.com/DIYLAB-DE/audio-lite/tree/v0.5.0) 0.5.0 geladen: [Herkunft](https://github.com/DIYLAB-DE/audio-lite/blob/v0.5.0/docs/PROVENANCE.md), [Änderungen](https://github.com/DIYLAB-DE/audio-lite/blob/v0.5.0/docs/UPSTREAM.md), [Lizenzen](https://github.com/DIYLAB-DE/audio-lite/blob/v0.5.0/docs/LICENSES.md) |
 | MP3-Decoder in audio-lite | Auf Helix von RealNetworks basierend, siehe [Helix-Herkunft](#helix-herkunft) | [Helix-Hinweis](lizenzen/Helix-LICENSE.txt), [RPSL](lizenzen/Helix-RPSL.txt), [RCSL](lizenzen/Helix-RCSL.txt) |
 | AAC-Decoder in audio-lite | libfaad2, M. Bakker/Nero AG, GPL-2.0-or-later laut Dateiköpfen | [GPLv2](lizenzen/GPL-2.txt), Urhebervermerke unter `src/aac_decoder/` der Bibliothek |
 | Vorbis-Decoder in audio-lite | Xiph.Org Foundation, Dateikopf nennt Copyright 1994-2007 und BSD-Bedingungen | [Xiph-Lizenztext](lizenzen/Xiph-Vorbis-COPYING.txt), ursprüngliche Vermerke im Decoder |
@@ -36,7 +36,7 @@ Die PlatformIO-Abhängigkeiten werden anhand der Projektkonfiguration in fester 
 
 ### Helix-Herkunft
 
-audio-lite übernimmt den MP3-Decoder aus [ESP32-audioI2S 3.4.7, Commit 59bf36b](https://github.com/schreibfaul1/ESP32-audioI2S/tree/59bf36b214580ad2d1157748cd0268c9376d6640). Der [Dateikopf dieses Stands](https://github.com/schreibfaul1/ESP32-audioI2S/blob/59bf36b214580ad2d1157748cd0268c9376d6640/src/mp3_decoder/mp3_decoder.h) nennt Helix als Grundlage. Die Änderungen sind unter [audio-lite](https://github.com/DIYLAB-DE/audio-lite/blob/v0.2.0/docs/UPSTREAM.md) beschrieben.
+audio-lite übernimmt den MP3-Decoder aus [ESP32-audioI2S 3.4.7, Commit 59bf36b](https://github.com/schreibfaul1/ESP32-audioI2S/tree/59bf36b214580ad2d1157748cd0268c9376d6640). Der [Dateikopf dieses Stands](https://github.com/schreibfaul1/ESP32-audioI2S/blob/59bf36b214580ad2d1157748cd0268c9376d6640/src/mp3_decoder/mp3_decoder.h) nennt Helix als Grundlage. Die Änderungen sind unter [audio-lite](https://github.com/DIYLAB-DE/audio-lite/blob/v0.5.0/docs/UPSTREAM.md) beschrieben.
 
 Die öffentlich belegbaren Stationen der Herkunft sind:
 
@@ -59,7 +59,7 @@ Die separat beigelegten ursprünglichen Helix-Hinweise stammen aus der erhaltene
 
 Die VLW-Schriften unter `include/fonts/` und `src/fonts/` sind mit `scripts/vlw/` aus diesen Schriften erzeugt. Die Quelldateien (TTF) sind nicht versioniert. Die Webschrift der Weboberfläche ist lokal im HTML eingebettet, dort ist ihr Lizenztext beigefügt.
 
-Die Symbole für Radio und Einstellungen im Hauptmenü stammen von **Phosphor Icons**, Copyright 2023, unter MIT. Die Haus-Taste verwendet eine angepasste Kontur von [House Bold](https://github.com/phosphor-icons/core/blob/main/assets/bold/house-bold.svg). Ebenso angepasst sind die Tasten Zurücksetzen in Radio und SD-Player sowie Dateiauswahl und Liste leeren im SD-Player nach [Arrow Counter Clockwise Bold](https://github.com/phosphor-icons/core/blob/main/assets/bold/arrow-counter-clockwise-bold.svg), [Folder Open Bold](https://github.com/phosphor-icons/core/blob/main/assets/bold/folder-open-bold.svg) und [Trash Bold](https://github.com/phosphor-icons/core/blob/main/assets/bold/trash-bold.svg). Der vollständige Text liegt als [Phosphor-Lizenz](lizenzen/Phosphor-Lizenz.txt) bei und steht außerdem in `include/IconShapeData.h`. Das Symbol des SD-Players ist eigenes Material des Projekts.
+Die Symbole für Radio und Einstellungen im Hauptmenü stammen von **Phosphor Icons**, Copyright 2023, unter MIT. Die Haus-Taste verwendet eine angepasste Kontur von [House Bold](https://github.com/phosphor-icons/core/blob/main/assets/bold/house-bold.svg). Ebenso angepasst sind die Tasten Zurücksetzen in Radio und SD-Player sowie Dateiauswahl, Liste leeren und Zufallswiedergabe im SD-Player nach [Arrow Counter Clockwise Bold](https://github.com/phosphor-icons/core/blob/main/assets/bold/arrow-counter-clockwise-bold.svg), [Folder Open Bold](https://github.com/phosphor-icons/core/blob/main/assets/bold/folder-open-bold.svg), [Trash Bold](https://github.com/phosphor-icons/core/blob/main/assets/bold/trash-bold.svg) und [Shuffle Bold](https://github.com/phosphor-icons/core/blob/main/assets/bold/shuffle-bold.svg). Der vollständige Text liegt als [Phosphor-Lizenz](lizenzen/Phosphor-Lizenz.txt) bei und steht außerdem in `include/IconShapeData.h`. Das Symbol des SD-Players ist eigenes Material des Projekts.
 
 ## Darstellungen und Bilder
 

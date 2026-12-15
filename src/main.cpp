@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <ctime>
 #include <cmath>
+#include <esp_random.h>
 #include <esp_arduino_version.h>
 #include <esp_system.h>
 #include <esp_heap_caps.h>
@@ -2097,7 +2098,7 @@ void setup()
         LOG_INFO_F("MODERN Eintrag=%u Abweichend=%s", modernStored, modernDifferences(modern, differences, sizeof(differences)));
     }
     s_sdActions = xQueueCreate(4, sizeof(SdPlayerAction));
-    if (!s_sdActions || !s_visualizer.begin(s_display) || !s_home.begin(s_display) || !s_settings.begin(s_display) || !s_access.begin(s_display) || !s_radio.begin(s_display, s_stations, s_visualizer) || !s_sd.begin(s_display, s_visualizer, {nullptr, queueSdAction, queueFiles}))
+    if (!s_sdActions || !s_visualizer.begin(s_display) || !s_home.begin(s_display) || !s_settings.begin(s_display) || !s_access.begin(s_display) || !s_radio.begin(s_display, s_stations, s_visualizer) || !s_sd.begin(s_display, s_visualizer, {nullptr, queueSdAction, queueFiles, esp_random}))
     {
         LOG_ERROR("Native Module: Puffer oder Schriften fehlen.");
         return;

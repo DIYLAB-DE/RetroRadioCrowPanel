@@ -120,7 +120,7 @@ void RetroRadio::updateCodecIndicator(AudioManager::Codec codec)
     m_codec.clear(farbe(Rolle::GemFlaeche));
     if (codec != AudioManager::Codec::None)
     {
-        // Farben der Formatmarken im SD-Player. WAV hat dort keine eigene Farbe und nimmt wie alle übrigen Formate die von AAC.
+        // Farben der Formatmarken im SD-Player
         using C = AudioManager::Codec;
         const char *label = codec == C::Mp3 ? "MP3" : codec == C::Aac  ? "AAC"
                                                   : codec == C::Flac   ? "FLAC"
@@ -128,6 +128,7 @@ void RetroRadio::updateCodecIndicator(AudioManager::Codec codec)
                                                                        : "WAV";
         const Rolle rolle = codec == C::Mp3 ? Rolle::SDBadgeMp3 : codec == C::Flac ? Rolle::SDBadgeFlac
                                                               : codec == C::Vorbis ? Rolle::SDBadgeOgg
+                                                              : codec == C::Wav    ? Rolle::SDBadgeWav
                                                                                    : Rolle::SDBadgeAac;
         m_codec.loadFont(ComfortaaBold13);
         m_codec.setTextDatum(middle_center);
@@ -135,7 +136,7 @@ void RetroRadio::updateCodecIndicator(AudioManager::Codec codec)
         const int w = std::min<int>(m_codec.textWidth(label) + NL::Footer::CODEC_BADGE_PAD, NL::Footer::CODEC_W);
         const int x = (NL::Footer::CODEC_W - w) / 2, y = (NL::Footer::CODEC_H - NL::Footer::CODEC_BADGE_H) / 2;
         m_codec.fillRect(x, y, w, NL::Footer::CODEC_BADGE_H, farbe(rolle));
-        m_codec.drawString(label, x + w / 2, y + NL::Footer::CODEC_BADGE_H / 2);
+        m_codec.drawString(label, x + w / 2, y + NL::Footer::CODEC_BADGE_H / 2 + NL::Footer::CODEC_TEXT_DY);
         m_codec.unloadFont();
     }
     present(m_codec, NL::Footer::CODEC_X, NL::Footer::CODEC_Y);

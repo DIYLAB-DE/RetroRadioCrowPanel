@@ -429,6 +429,8 @@ private:
     void drawOpenFolderSymbol(int16_t x, int16_t y, int16_t size, uint16_t color);
     /** @brief Zeichnet den Papierkorb als Kontur nach Trash Bold von Phosphor Icons (MIT, Lizenztext in IconShapeData.h) mit Mittelpunkt (x, y). size ist die Bezugsgröße in Pixeln (32er-Raster). */
     void drawTrashSymbol(int16_t x, int16_t y, int16_t size, uint16_t color);
+    /** @brief Zeichnet das Symbol der Zufallswiedergabe (zwei gekreuzte Pfeile) als Kontur nach Shuffle Bold von Phosphor Icons (MIT, Lizenztext in IconShapeData.h) mit Mittelpunkt (x, y). size ist die Bezugsgröße in Pixeln (32er-Raster). */
+    void drawShuffleSymbol(int16_t x, int16_t y, int16_t size, uint16_t color);
     /**
      * @brief Zeichnet einen Linienzug einer Phosphor-Bold-Kontur mit runden Enden und der Strichbreite des Hauses
      * @param points Punkte im 32er-Raster relativ zur Mitte, also Phosphor-Koordinaten minus 128 durch 8

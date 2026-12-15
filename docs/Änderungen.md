@@ -4,6 +4,40 @@
 
 Hier steht, was sich von Version zu Version ändert, die neueste Version steht oben. Jede Version erscheint als [Release auf GitHub](https://github.com/DIYLAB-DE/RetroRadioCrowPanel/releases) mit eigener Nummer. Die Nummer zeigt das CrowPanel unter Einstellungen -> Info & Neustart und die Weboberfläche im Abschnitt System. Sie ändert sich nur mit einem neuen Release, auch wenn Du die Firmware selbst baust.
 
+## v26.12.15 vom 15.12.2026
+
+Die vierte Version von RetroRadioCrowPanel, [v26.12.15 auf GitHub](https://github.com/DIYLAB-DE/RetroRadioCrowPanel/releases/tag/v26.12.15). Einstellungen und Sender bleiben beim Update erhalten.
+
+### Neu
+
+- **Zufallswiedergabe:** Der SD-Player hat eine Taste für die Zufallswiedergabe, das Symbol mit den zwei gekreuzten Pfeilen links neben dem Ordnersymbol. Eingeschaltet sucht er sich auf der ganzen Karte zufällig einen Titel, hängt ihn unten an die Titelliste und spielt ihn. Während ein Titel läuft, liegt der nächste schon bereit. Titel, die sich nicht abspielen lassen, überspringt er. Eingeschaltet leuchtet das Symbol im Thema Retro orange, siehe [Zufallswiedergabe](Radio-und-Musik.md#zufallswiedergabe).
+- **WAV-Dateien:** Der SD-Player spielt jetzt auch WAV-Dateien, auch mit 24 Bit und hoher Abtastrate, wie gängige Programme sie schreiben. Die Dateiauswahl zeigt sie an, die Typspalte und das Formatkästchen im SD-Player zeigen WAV in eigener Farbe, im Thema Retro in Koralle, in Individuell in Rot und in E-Paper grau. Die Bitrate einer WAV-Datei steht ungerundet daneben, bei CD-Qualität also 1411 kbps.
+- **Kyrillische Schrift:** Sendernamen und Titel in kyrillischer Schrift, etwa von ukrainischen, russischen und bulgarischen Sendern, erscheinen jetzt lesbar statt als Kästchen. Das gilt im Radio für Infozeile, Senderskala und Favoriten, im SD-Player für Dateiauswahl, Titelliste, Kassettenetikett, Coverfeld, das Feld unter dem Cover und die Infozeile. Enthalten ist das kyrillische Grundalphabet, wie es etwa Ukrainisch, Russisch, Weißrussisch, Bulgarisch und Serbisch verwenden.
+
+### Geändert
+
+- **Audio-Bibliothek:** RetroRadioCrowPanel verwendet jetzt die Audio-Bibliothek [audio-lite](https://github.com/DIYLAB-DE/audio-lite) in Version 0.5.0. Musik von der SD-Karte mit 88,2 und 96 kHz gibt das CrowPanel mit ihrer eigenen Abtastrate aus, in richtiger Tonhöhe. Der Tonausgang bekommt einen gleichmäßigen Takt. Dateien von der SD-Karte werden im Voraus gelesen, damit auch Dateien mit hoher Abtastrate ohne Stocken spielen. Wird ein pausierter Titel gestoppt oder gewechselt, schließt das CrowPanel die Datei jetzt sauber.
+
+### Behoben
+
+- **Goniometer:** Das gestrichelte Achsenkreuz, die Beschriftungen „M“ und „0“ und die Nullmarke unter der Anzeige liegen jetzt genau in der Mitte. Bisher lagen sie etwas daneben, ein Monosignal lief deshalb neben der senkrechten Achse statt auf ihr.
+- **SD-Player und Radio:** Im SD-Player stehen die beiden Zeilen mit den Titelinformationen unter dem Cover jetzt mittig, bisher saßen sie zu tief. Auch die Schrift in den Kästchen für Format und Bitrate und im Audioformat links in der Infozeile des Radios sitzt jetzt mittig, bisher etwas zu hoch.
+- **Anfangsbuchstaben im Coverfeld:** Hat ein Titel im SD-Player kein Cover, stehen oben links im Coverfeld die Anfangsbuchstaben seines Namens. Bei kyrillischen Namen stand dort ein rotes „?“, „Dvořák - Largo“ ergab „DKL“ und „Ärger im Paradies“ „RIP“. Jetzt entfallen die Anfangsbuchstaben bei Namen mit kyrillischen oder anderen nicht darstellbaren Anfangsbuchstaben, das Feld zeigt dann Note und Titel. Ä, Ö und Ü zählen als A, O und U, „Ärger im Paradies“ ergibt „AIP“, „Dvořák - Largo“ „DL“.
+
+### Bekannt und offen
+
+- **Platinenstand V2.0:** Der Hersteller führt seit November 2026 einen Platinenstand V2.0 mit ESP32-P4 Revision 3.2 und anderem Tonweg. RetroRadioCrowPanel unterstützt ihn noch nicht. Web-Flasher und Upload erkennen solche Geräte am Chip und schreiben nichts auf sie.
+- Die Änderungen dieser Version sind am CrowPanel mit 9 Zoll geprüft, mit 7 und 10,1 Zoll nicht eigens.
+- Mit der neuen Audio-Bibliothek sind MP3-, OGG- und M4A-Dateien von der SD-Karte am Gerät nicht eigens geprüft, ebenso die Meldung **Keine Titel** der Zufallswiedergabe bei einer Karte ohne Musik.
+- WAV-Dateien mit Gleitkommawerten, wie sie manche Aufnahme- und Schnittprogramme schreiben, spielt der SD-Player nicht.
+- Ein WLAN-Name in kyrillischer Schrift erscheint im Hauptmenü noch als Kästchen.
+- Am Gerät nicht eigens geprüft sind aus v26.12.3 das Umbenennen über FTP, **Zeit setzen** mit angeschlossener DS1307, die weiche Bewegung des Lautstärkeknopfs im SD-Player und der Ablauf des Sleep-Timers mit der neuen Anzeige, aus v26.11.27 das erweiterte Zurücksetzen.
+- Die Sperre für Android-Tablets im Web-Flasher ist an keinem echten Tablet geprüft. In der Desktopansicht gibt sich ein Android-Browser als Rechner aus, die Seite erkennt ihn dann nicht.
+- Der Betrieb an einem Router mit Wi-Fi 6 ist am CrowPanel nicht geprüft.
+- Der Betrieb mit Akku ist nicht geprüft, eine Ladeanzeige gibt es nicht.
+- Die Erstinstallation mit VS Code und PlatformIO wurde unter Linux geprüft. Unter Windows ist der Upload vorbereitet, aber noch nicht an einem Gerät durchgelaufen, unter macOS ebenso.
+- Der Bluetooth-Sender mit UKW-Modulator und optischem Ausgang ist geplant, aber noch nicht Teil dieser Version.
+
 ## v26.12.3 vom 03.12.2026
 
 Die dritte Version von RetroRadioCrowPanel, [v26.12.3 auf GitHub](https://github.com/DIYLAB-DE/RetroRadioCrowPanel/releases/tag/v26.12.3). Einstellungen und eine eigene Senderliste bleiben beim Update erhalten.
